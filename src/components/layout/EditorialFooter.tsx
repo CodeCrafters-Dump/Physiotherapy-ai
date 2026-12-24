@@ -225,13 +225,21 @@ export const EditorialFooter: React.FC = () => {
           </div>
         </div>
 
-        {/* Monumental Signature Wordmark with Slow Sunset-Coral Light Shimmer */}
-        <div className="py-4 md:py-6 flex items-center justify-center overflow-hidden">
+        {/* Monumental Bilingual Signature Wordmark with Slow Sunset-Coral Light Shimmer */}
+        <div className="py-4 md:py-6 flex flex-col items-center justify-center gap-2 overflow-hidden">
           <span
             aria-hidden="true"
-            className="footer-wordmark-shimmer font-serif italic font-normal text-[clamp(4.4rem,16vw,13.5rem)] leading-[0.86] tracking-[-0.03em] select-none pr-4"
+            className="text-[18px] sm:text-[22px] tracking-[0.22em] text-coral/80 select-none"
+            style={{ fontFamily: "'Noto Serif Devanagari', serif" }}
           >
-            Kaivalya
+            कैवल्य
+          </span>
+          <span
+            aria-hidden="true"
+            className="footer-wordmark-shimmer text-[clamp(3.6rem,13vw,11rem)] leading-[1.02] tracking-[0.02em] select-none px-2"
+            style={{ fontFamily: "'Samarkan', 'Cormorant Garamond', serif" }}
+          >
+            kaivalya
           </span>
         </div>
 

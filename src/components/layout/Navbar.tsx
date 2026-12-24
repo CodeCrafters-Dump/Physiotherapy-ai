@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { MaterialIcon } from '../ui/MaterialIcon';
+import { KaivalyaLogo } from '../ui/KaivalyaLogo';
 
 interface NavItem {
   label: string;
@@ -79,14 +80,12 @@ export const Navbar: React.FC = () => {
               scrolled ? 'bg-white/70' : 'bg-white/48'
             }`}
           >
-            {/* Zone 1: Signature Brand Capsule */}
+            {/* Zone 1: Signature Bilingual Brand Lockup */}
             <Link
               to="/"
-              className="group inline-flex items-center px-3.5 py-1.5 rounded-full hover:bg-white/55 transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral shrink-0"
+              className="group inline-flex items-center px-2 py-1 rounded-full hover:bg-white/50 transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral shrink-0"
             >
-              <span className="font-body text-[12px] sm:text-[13px] font-semibold tracking-[0.26em] uppercase text-on-surface transition-all duration-300 group-hover:tracking-[0.31em]">
-                Kaivalya
-              </span>
+              <KaivalyaLogo />
             </Link>
 
             {/* Zone 2: Magnetic Sliding Pill Nav Track */}

@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="kLightBg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFDFB" />
+      <stop offset="100%" stop-color="#FBE8DF" />
+    </linearGradient>
+    <linearGradient id="kSunset" x1="14" y1="16" x2="50" y2="50" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF9A5A" />
+      <stop offset="52%" stop-color="#E34D32" />
+      <stop offset="100%" stop-color="#C8375B" />
+    </linearGradient>
+  </defs>
+
+  <!-- Soft warm pearl-blush rounded squircle -->
+  <rect width="64" height="64" rx="17" fill="url(#kLightBg)" />
+  <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="16.25" stroke="rgba(227,77,50,0.22)" stroke-width="1.2" />
+
+  <!-- Minimal Devanagari shirorekha bar -->
+  <line x1="15" y1="20" x2="49" y2="20" stroke="url(#kSunset)" stroke-width="2.8" stroke-linecap="round" />
+
+  <!-- Clean graceful 'क / K' stem -->
+  <line x1="30" y1="20" x2="30" y2="48" stroke="url(#kSunset)" stroke-width="3.2" stroke-linecap="round" />
+
+  <!-- Smooth left Devanagari loop -->
+  <path
+    d="M 30 29.5 C 21.5 27, 17 31, 18 36.5 C 19 41.5, 24.5 42, 30 37.5"
+    stroke="url(#kSunset)"
+    stroke-width="2.8"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+
+  <!-- Smooth right sweeping tail -->
+  <path
+    d="M 30 32.5 C 36.5 27.5, 44.5 28.5, 45.5 35 C 46.2 39.8, 42.5 43.2, 38.5 45.5"
+    stroke="url(#kSunset)"
+    stroke-width="2.8"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+
+  <!-- Subtle warm coral dot above -->
+  <circle cx="30" cy="12.5" r="2.2" fill="#E34D32" opacity="0.88" />
+</svg>
