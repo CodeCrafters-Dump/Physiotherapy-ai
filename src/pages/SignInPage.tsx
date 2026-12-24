@@ -3,7 +3,11 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
 import { FluidBackdrop } from '../components/layout/FluidBackdrop';
 import { MaterialIcon } from '../components/ui/MaterialIcon';
-import { isSupabaseConfigured } from '../services/supabase/client';
+import {
+  getKeepSignedInPreference,
+  isSupabaseConfigured,
+  setKeepSignedInPreference,
+} from '../services/supabase/client';
 import { signInWithEmail, signInWithGoogle, signUpWithEmail } from '../services/supabase/auth';
 import signinArchImg from '../assets/signin-arch.jpg';
 
@@ -41,6 +45,7 @@ export const SignInPage: React.FC<SignInPageProps> = ({ defaultMode = 'signin' }
   const [email, setEmail] = useState(settings.email);
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [keepSignedIn, setKeepSignedIn] = useState<boolean>(() => getKeepSignedInPreference());
   const [submitting, setSubmitting] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -48,9 +53,15 @@ export const SignInPage: React.FC<SignInPageProps> = ({ defaultMode = 'signin' }
 
   const isSignUp = mode === 'signup';
 
+  const handleKeepSignedInChange = (checked: boolean) => {
+    setKeepSignedIn(checked);
+    setKeepSignedInPreference(checked);
+  };
+
   const handleGoogleSignIn = async () => {
     setErrorMsg(null);
     setStatusMsg(null);
+    setKeepSignedInPreference(keepSignedIn);
     setGoogleLoading(true);
     try {
       await signInWithGoogle();
@@ -86,6 +97,7 @@ export const SignInPage: React.FC<SignInPageProps> = ({ defaultMode = 'signin' }
     }
 
     setSubmitting(true);
+    setKeepSignedInPreference(keepSignedIn);
     try {
       if (isSignUp) {
         const data = await signUpWithEmail(
@@ -313,6 +325,36 @@ export const SignInPage: React.FC<SignInPageProps> = ({ defaultMode = 'signin' }
                     />
                   </button>
                 </div>
+              </label>
+
+              {/* Keep me signed in toggle (applies to both Google & Email) */}
+              <label className="flex items-start gap-2.5 cursor-pointer select-none pt-0.5 group">
+                <span className="relative flex items-center justify-center mt-0.5">
+                  <input
+                    type="checkbox"
+                    checked={keepSignedIn}
+                    onChange={(e) => handleKeepSignedInChange(e.target.checked)}
+                    className="peer sr-only"
+                  />
+                  <span className="w-[17px] h-[17px] rounded-[5px] border border-ink/25 bg-white/70 peer-checked:bg-gradient-to-br peer-checked:from-[#FF7B39] peer-checked:to-[#D93D5E] peer-checked:border-transparent transition-all flex items-center justify-center shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-coral peer-focus-visible:ring-offset-1">
+                    <MaterialIcon
+                      name="check"
+                      className={`text-[12px] text-white font-bold transition-opacity ${
+                        keepSignedIn ? 'opacity-100' : 'opacity-0'
+                      }`}
+                    />
+                  </span>
+                </span>
+                <span className="flex flex-col leading-snug">
+                  <span className="font-label text-[13px] font-medium text-on-surface group-hover:text-primary transition-colors">
+                    Keep me signed in on this device
+                  </span>
+                  <span className="font-body text-[11.5px] text-on-surface-variant/85">
+                    {keepSignedIn
+                      ? 'Stays signed in even after closing this browser.'
+                      : 'You will be signed out when you close this tab.'}
+                  </span>
+                </span>
               </label>
 
               {errorMsg && (

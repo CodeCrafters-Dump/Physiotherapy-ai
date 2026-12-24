@@ -1,11 +1,12 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { FluidBackdrop } from '../components/layout/FluidBackdrop';
+import { EditorialFooter } from '../components/layout/EditorialFooter';
 import { Navbar } from '../components/layout/Navbar';
 import { MaterialIcon } from '../components/ui/MaterialIcon';
+import { HeroPostureVisual } from '../components/ui/HeroPostureVisual';
 import { Reveal, ScrollProgressBar } from '../components/ui/Reveal';
 import { EXERCISES } from '../data/exercises';
-import heroSculpture from '../assets/hero-sculpture.jpg';
 import step1Img from '../assets/step-1.jpg';
 import step2Img from '../assets/step-2.jpg';
 import step3Img from '../assets/step-3.jpg';
@@ -20,7 +21,8 @@ const MARQUEE_ITEMS = [
 ];
 
 export const LandingPage: React.FC = () => {
-  const featured = EXERCISES.slice(0, 4);
+  const [activeExerciseId, setActiveExerciseId] = useState(EXERCISES[0].id);
+  const activeExercise = EXERCISES.find((e) => e.id === activeExerciseId) ?? EXERCISES[0];
 
   return (
     <div className="min-h-screen relative">
@@ -58,72 +60,11 @@ export const LandingPage: React.FC = () => {
                   Kaivalya reads your posture live in your browser — guiding every squat, stretch,
                   and recovery rep so mindful movement becomes the most natural part of your day.
                 </p>
-
-                <div className="flex flex-wrap items-center gap-4 pt-2">
-                  <Link
-                    to="/dashboard"
-                    className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-full liquid-glass-primary"
-                  >
-                    <span className="font-label text-[14px] font-semibold">Start moving</span>
-                    <MaterialIcon name="arrow_forward" className="text-[18px]" />
-                  </Link>
-                  <a
-                    href="#exercises"
-                    className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full liquid-glass-secondary text-on-surface"
-                  >
-                    <span className="font-label text-[14px] font-semibold">Explore exercises</span>
-                    <MaterialIcon name="arrow_forward" className="text-[16px] text-coral" />
-                  </a>
-                </div>
               </div>
 
-              {/* Right Borderless Floating Sculpture */}
-              <div className="lg:col-span-6 relative flex items-center justify-center lg:justify-end">
-                {/* Soft warm coral glow aura behind the sculpture (no box/edges) */}
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[380px] h-[380px] md:w-[480px] md:h-[480px] rounded-full bg-gradient-to-tr from-[#FF9C5C]/25 via-[#E34D32]/15 to-[#E08AA4]/20 blur-3xl"
-                />
-
-                <div className="relative w-full max-w-[560px] flex items-center justify-center">
-                  <img
-                    src={heroSculpture}
-                    alt="Sculptural iridescent frosted glass kinetic Möbius ribbon refracting warm coral, peach, and rose light"
-                    className="w-full h-auto max-h-[520px] object-contain mix-blend-multiply contrast-[1.08] brightness-[1.06] select-none pointer-events-none"
-                    style={{
-                      WebkitMaskImage:
-                        'radial-gradient(ellipse 72% 72% at 50% 48%, rgba(0,0,0,1) 56%, rgba(0,0,0,0) 97%)',
-                      maskImage:
-                        'radial-gradient(ellipse 72% 72% at 50% 48%, rgba(0,0,0,1) 56%, rgba(0,0,0,0) 97%)',
-                    }}
-                  />
-
-                  {/* Subtle Floating Annotation Callout 1 (Upper Right) */}
-                  <div className="hidden sm:flex items-center gap-2.5 absolute top-[20%] right-0 px-3.5 py-2 rounded-2xl bg-white/60 backdrop-blur-xl border border-white/85 ring-1 ring-inset ring-white/50 shadow-[0_10px_28px_-10px_rgba(227,77,50,0.22)]">
-                    <span className="text-coral text-[12px] leading-none shrink-0">✦</span>
-                    <div className="flex flex-col leading-tight">
-                      <span className="font-label text-[12px] font-semibold text-on-surface">
-                        Spine alignment
-                      </span>
-                      <span className="font-body text-[11px] text-on-surface-variant">
-                        33 tracked landmarks
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Subtle Floating Annotation Callout 2 (Lower Left) */}
-                  <div className="hidden sm:flex items-center gap-2.5 absolute bottom-[14%] left-2 md:left-0 px-3.5 py-2 rounded-2xl bg-white/60 backdrop-blur-xl border border-white/85 ring-1 ring-inset ring-white/50 shadow-[0_10px_28px_-10px_rgba(227,77,50,0.22)]">
-                    <span className="text-coral text-[12px] leading-none shrink-0">✦</span>
-                    <div className="flex flex-col leading-tight">
-                      <span className="font-label text-[12px] font-semibold text-on-surface">
-                        On-device AI
-                      </span>
-                      <span className="font-body text-[11px] text-on-surface-variant">
-                        Zero video uploaded
-                      </span>
-                    </div>
-                  </div>
-                </div>
+              {/* Right Slender Arched Posture Visual with Minimal Animated Pose Overlay */}
+              <div className="lg:col-span-6 relative flex items-center justify-center lg:justify-end pt-2 lg:pt-0">
+                <HeroPostureVisual />
               </div>
             </div>
 
@@ -219,7 +160,8 @@ export const LandingPage: React.FC = () => {
             </p>
           </Reveal>
 
-          <div className="flex flex-col">
+          {/* Apple-style Sticky Layered Glass Step Deck */}
+          <div className="flex flex-col gap-8 md:gap-10 pb-8">
             {[
               {
                 num: '01',
@@ -229,7 +171,7 @@ export const LandingPage: React.FC = () => {
                 img: step1Img,
                 alt: 'Minimalist wellness space with a rolled terracotta yoga mat on light oak floor',
                 caption: 'Bodyweight Squat • Live AI',
-                reverse: false,
+                stickyTop: 'lg:top-[96px]',
               },
               {
                 num: '02',
@@ -239,7 +181,7 @@ export const LandingPage: React.FC = () => {
                 img: step2Img,
                 alt: 'Minimalist smartphone on a matte stone stand beside a cream yoga mat',
                 caption: 'Auto-framing check',
-                reverse: true,
+                stickyTop: 'lg:top-[118px]',
               },
               {
                 num: '03',
@@ -249,54 +191,43 @@ export const LandingPage: React.FC = () => {
                 img: step3Img,
                 alt: 'Sleek laptop on a travertine bench facing a sunlit yoga mat',
                 caption: 'Real-time angle tracking',
-                reverse: false,
+                stickyTop: 'lg:top-[140px]',
               },
             ].map((step) => (
               <div
                 key={step.num}
-                className="group border-t border-ink/10 py-10 md:py-14 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center"
+                className={`group lg:sticky ${step.stickyTop} rounded-[32px] bg-[#FAF6F3]/88 backdrop-blur-2xl border border-white/90 ring-1 ring-inset ring-white/75 p-6 sm:p-8 md:p-10 shadow-[0_28px_70px_-28px_rgba(30,22,18,0.22),0_4px_16px_-6px_rgba(227,77,50,0.12)] grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center transition-transform duration-500 ease-out`}
               >
-                <Reveal
-                  direction={step.reverse ? 'right' : 'left'}
-                  className={`lg:col-span-5 flex flex-col gap-4 ${
-                    step.reverse ? 'lg:order-2' : ''
-                  }`}
-                >
-                  <div className="flex items-center gap-4">
-                    <span className="font-serif italic text-[52px] md:text-[64px] leading-none bg-gradient-to-br from-[#FF8A47] via-[#E34D32] to-[#C8375B] bg-clip-text text-transparent">
+                <div className="lg:col-span-5 flex flex-col gap-5">
+                  <div className="flex items-center justify-between gap-4 border-b border-ink/10 pb-4">
+                    <span className="font-serif italic text-[56px] md:text-[68px] leading-none bg-gradient-to-br from-[#FF8A47] via-[#E34D32] to-[#C8375B] bg-clip-text text-transparent">
                       {step.num}
                     </span>
-                    <span className="px-3 py-1 rounded-full bg-white/55 backdrop-blur-md border border-white/75 font-mono text-[11px] uppercase tracking-[0.18em] text-on-surface-variant">
+                    <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-on-surface-variant">
                       {step.tag}
                     </span>
                   </div>
-                  <h3 className="font-serif italic text-[32px] md:text-[40px] leading-[1.08] text-on-surface">
+                  <h3 className="font-serif italic text-[34px] md:text-[42px] leading-[1.05] text-on-surface">
                     {step.title}
                   </h3>
-                  <p className="font-body text-[15px] leading-[1.7] text-on-surface-variant max-w-[400px]">
+                  <p className="font-body text-[15px] leading-[1.7] text-on-surface-variant max-w-[390px]">
                     {step.desc}
                   </p>
-                </Reveal>
+                  <span className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-coral pt-1">
+                    <span className="w-1.5 h-1.5 rounded-full bg-coral" />
+                    {step.caption}
+                  </span>
+                </div>
 
-                <Reveal
-                  delayMs={120}
-                  direction={step.reverse ? 'left' : 'right'}
-                  className={`lg:col-span-7 ${
-                    step.reverse ? 'lg:order-1' : ''
-                  }`}
-                >
-                  <div className="relative rounded-3xl overflow-hidden shadow-[0_24px_56px_-22px_rgba(227,77,50,0.28)] border border-white/70 bg-white/30">
+                <div className="lg:col-span-7">
+                  <div className="relative rounded-2xl overflow-hidden border border-white/80 shadow-[0_18px_42px_-20px_rgba(30,22,18,0.24)]">
                     <img
                       src={step.img}
                       alt={step.alt}
-                      className="w-full h-[240px] sm:h-[300px] md:h-[330px] object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                      className="w-full h-[250px] sm:h-[310px] md:h-[350px] object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.04]"
                     />
-                    <span className="absolute bottom-4 left-4 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/70 backdrop-blur-xl border border-white/85 font-label text-[12px] font-medium text-on-surface shadow-sm">
-                      <span className="w-1.5 h-1.5 rounded-full bg-coral" />
-                      {step.caption}
-                    </span>
                   </div>
-                </Reveal>
+                </div>
               </div>
             ))}
           </div>
@@ -375,93 +306,121 @@ export const LandingPage: React.FC = () => {
             </div>
             <Link
               to="/exercises"
-              className="group inline-flex items-center gap-2 px-5 py-2.5 rounded-full liquid-glass-secondary text-on-surface self-start sm:self-auto"
+              className="editorial-link text-on-surface hover:text-coral self-start sm:self-auto"
             >
-              <span className="font-label text-[13px] font-semibold">All exercises</span>
-              <MaterialIcon
-                name="arrow_forward"
-                className="text-[15px] text-coral transition-transform duration-300 group-hover:translate-x-0.5"
-              />
+              <span className="font-label text-[13.5px] font-medium">View all exercises</span>
+              <MaterialIcon name="arrow_forward" className="text-[15px] text-coral" />
             </Link>
           </Reveal>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
-            {/* Hero Featured Movement */}
+            {/* Interactive Live Cross-Fade Featured Movement */}
             <Reveal direction="left" className="lg:col-span-7 flex">
               <Link
-                to={`/exercises/${featured[0].id}`}
+                to={`/exercises/${activeExercise.id}`}
                 className="w-full group relative rounded-3xl overflow-hidden min-h-[380px] md:min-h-[460px] flex flex-col justify-end border border-white/75 shadow-[0_26px_60px_-22px_rgba(227,77,50,0.3)]"
               >
-                <img
-                  src={featured[0].imageUrl}
-                  alt={featured[0].name}
-                  className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.04]"
-                />
+                {EXERCISES.map((ex) => {
+                  const isActive = ex.id === activeExercise.id;
+                  return (
+                    <img
+                      key={ex.id}
+                      src={ex.imageUrl}
+                      alt={ex.name}
+                      className={`absolute inset-0 w-full h-full object-cover object-center transition-all duration-700 ease-out ${
+                        isActive
+                          ? 'opacity-100 scale-100 group-hover:scale-[1.04]'
+                          : 'opacity-0 scale-[1.03]'
+                      }`}
+                    />
+                  );
+                })}
                 <div
                   aria-hidden="true"
-                  className="absolute inset-0 bg-gradient-to-t from-ink/75 via-ink/20 to-transparent"
+                  className="absolute inset-0 bg-gradient-to-t from-ink/78 via-ink/20 to-transparent"
                 />
                 <div className="relative z-10 p-6 md:p-8 flex flex-col gap-3">
                   <div className="flex items-center gap-2">
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/80 backdrop-blur-xl text-on-surface font-mono text-[11px] font-semibold uppercase tracking-[0.12em]">
-                      <span className="w-1.5 h-1.5 rounded-full bg-coral" />
-                      Live AI Tracking
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/82 backdrop-blur-xl text-on-surface font-mono text-[11px] font-semibold uppercase tracking-[0.12em]">
+                      <span
+                        className={`w-1.5 h-1.5 rounded-full ${
+                          activeExercise.trackingSupported ? 'bg-coral' : 'bg-ink/45'
+                        }`}
+                      />
+                      {activeExercise.trackingSupported ? 'Live AI Tracking' : 'Coming soon'}
                     </span>
                     <span className="px-3 py-1 rounded-full bg-white/20 backdrop-blur-md border border-white/30 text-white font-body text-[12px]">
-                      {featured[0].durationMinutes} min
+                      {activeExercise.durationMinutes} min
                     </span>
                   </div>
                   <div className="flex items-end justify-between gap-4">
-                    <h3 className="font-serif italic text-[40px] md:text-[52px] leading-[0.98] text-white">
-                      {featured[0].name}
-                    </h3>
-                    <span className="w-12 h-12 rounded-full liquid-glass-primary flex items-center justify-center shrink-0">
-                      <MaterialIcon
-                        name="arrow_forward"
-                        className="text-[20px] transition-transform duration-300 group-hover:translate-x-0.5"
-                      />
+                    <div className="flex flex-col gap-1">
+                      <h3 className="font-serif italic text-[40px] md:text-[52px] leading-[0.98] text-white transition-all duration-300">
+                        {activeExercise.name}
+                      </h3>
+                      <span className="font-body text-[13px] text-white/80">
+                        {activeExercise.targetArea} · {activeExercise.defaultReps} reps
+                      </span>
+                    </div>
+                    <span className="w-11 h-11 rounded-full bg-white/85 backdrop-blur-md text-on-surface flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:translate-x-0.5">
+                      <MaterialIcon name="arrow_forward" className="text-[19px]" />
                     </span>
                   </div>
                 </div>
               </Link>
             </Reveal>
 
-            {/* Sleek Glass List for Remaining Exercises */}
+            {/* Interactive Glass Exercise Selector List */}
             <Reveal
               delayMs={120}
               direction="right"
               className="lg:col-span-5 rounded-3xl bg-white/42 backdrop-blur-2xl border border-white/75 p-5 sm:p-6 flex flex-col justify-between shadow-[0_18px_48px_-22px_rgba(20,20,20,0.12),inset_0_1px_0_rgba(255,255,255,0.85)]"
             >
               <div className="flex flex-col divide-y divide-ink/10">
-                {EXERCISES.slice(1).map((ex) => (
-                  <Link
-                    key={ex.id}
-                    to={`/exercises/${ex.id}`}
-                    className="group py-4 first:pt-1 last:pb-1 flex items-center justify-between gap-4 transition-colors"
-                  >
-                    <div className="flex items-center gap-3.5 min-w-0">
-                      <img
-                        src={ex.imageUrl}
-                        alt={ex.name}
-                        className="w-12 h-12 rounded-2xl object-cover shrink-0 border border-white/80 shadow-sm transition-transform duration-300 group-hover:scale-105"
-                      />
-                      <div className="flex flex-col min-w-0">
-                        <span className="font-serif italic text-[24px] leading-tight text-on-surface group-hover:text-primary transition-colors truncate">
-                          {ex.shortName}
-                        </span>
-                        <span className="font-body text-[12px] text-on-surface-variant">
-                          {ex.targetArea} · {ex.durationMinutes} min
-                        </span>
+                {EXERCISES.map((ex) => {
+                  const isActive = ex.id === activeExercise.id;
+                  return (
+                    <Link
+                      key={ex.id}
+                      to={`/exercises/${ex.id}`}
+                      onMouseEnter={() => setActiveExerciseId(ex.id)}
+                      onFocus={() => setActiveExerciseId(ex.id)}
+                      className={`group py-3.5 first:pt-1 last:pb-1 flex items-center justify-between gap-4 transition-all duration-300 rounded-xl px-2.5 -mx-2.5 ${
+                        isActive ? 'bg-white/55' : 'hover:bg-white/35'
+                      }`}
+                    >
+                      <div className="flex items-center gap-3.5 min-w-0">
+                        <span
+                          className={`w-1 h-7 rounded-full transition-all duration-300 shrink-0 ${
+                            isActive
+                              ? 'bg-gradient-to-b from-[#FF8E52] to-[#C8375B] opacity-100'
+                              : 'bg-ink/15 opacity-0'
+                          }`}
+                        />
+                        <div className="flex flex-col min-w-0">
+                          <span
+                            className={`font-serif italic text-[22px] leading-tight transition-colors truncate ${
+                              isActive ? 'text-on-surface' : 'text-on-surface/70 group-hover:text-on-surface'
+                            }`}
+                          >
+                            {ex.shortName}
+                          </span>
+                          <span className="font-body text-[11.5px] text-on-surface-variant">
+                            {ex.targetArea} · {ex.durationMinutes} min
+                          </span>
+                        </div>
                       </div>
-                    </div>
-                    <span className="w-8 h-8 rounded-full bg-white/60 border border-white/80 flex items-center justify-center shrink-0 text-on-surface-variant group-hover:text-coral group-hover:border-coral/40 transition-colors">
                       <MaterialIcon
                         name="arrow_forward"
-                        className="text-[15px] transition-transform duration-300 group-hover:translate-x-0.5"
+                        className={`text-[15px] shrink-0 transition-all duration-300 ${
+                          isActive
+                            ? 'text-coral translate-x-0.5 opacity-100'
+                            : 'text-on-surface-variant/60 opacity-60 group-hover:opacity-100'
+                        }`}
                       />
-                    </span>
-                  </Link>
-                ))}
+                    </Link>
+                  );
+                })}
               </div>
             </Reveal>
           </div>
@@ -495,19 +454,19 @@ export const LandingPage: React.FC = () => {
                   is never recorded, stored, or sent anywhere.
                 </p>
 
-                <div className="flex flex-wrap items-center gap-3.5 pt-2">
+                <div className="flex flex-wrap items-center gap-7 pt-3">
                   <Link
                     to="/exercises/squat"
-                    className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full liquid-glass-primary"
+                    className="editorial-link text-on-surface hover:text-coral"
                   >
-                    <span className="font-label text-[14px] font-semibold">Try Squat tracker</span>
-                    <MaterialIcon name="arrow_forward" className="text-[16px]" />
+                    <span className="font-serif italic text-[22px] leading-none">Try Squat tracker</span>
+                    <MaterialIcon name="arrow_forward" className="text-[18px] text-coral" />
                   </Link>
                   <Link
                     to="/settings"
-                    className="inline-flex items-center justify-center px-6 py-3.5 rounded-full liquid-glass-secondary text-on-surface font-label text-[14px] font-semibold"
+                    className="editorial-link text-on-surface-variant hover:text-on-surface font-label text-[13.5px] font-medium"
                   >
-                    Privacy settings
+                    <span>Privacy settings</span>
                   </Link>
                 </div>
               </div>
@@ -530,45 +489,8 @@ export const LandingPage: React.FC = () => {
         </section>
       </main>
 
-      {/* Calm Editorial Footer */}
-      <footer className="border-t border-ink/10 bg-white/32 backdrop-blur-xl">
-        <div className="max-w-[1220px] mx-auto px-gutter-md md:px-gutter-xl py-12 md:py-16 flex flex-col gap-10">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-8">
-            <div className="flex flex-col gap-2">
-              <span className="font-serif italic text-[46px] sm:text-[58px] leading-none text-on-surface/90">
-                Kaivalya
-              </span>
-              <span className="font-body text-[13px] text-on-surface-variant">
-                Mindful, private AI movement guidance.
-              </span>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-6 sm:gap-8">
-              <a href="#how-it-works" className="font-label text-[13px] text-on-surface-variant hover:text-on-surface transition-colors">
-                How it works
-              </a>
-              <Link to="/exercises" className="font-label text-[13px] text-on-surface-variant hover:text-on-surface transition-colors">
-                Exercises
-              </Link>
-              <Link to="/progress" className="font-label text-[13px] text-on-surface-variant hover:text-on-surface transition-colors">
-                Progress
-              </Link>
-              <Link to="/settings" className="font-label text-[13px] text-on-surface-variant hover:text-on-surface transition-colors">
-                Privacy
-              </Link>
-            </div>
-          </div>
-
-          <div className="pt-6 border-t border-ink/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <p className="font-body text-[12px] text-on-surface-variant">
-              General movement feedback only. Not medical advice.
-            </p>
-            <p className="font-body text-[12px] text-on-surface-variant">
-              © 2026 Kaivalya Movement Technologies.
-            </p>
-          </div>
-        </div>
-      </footer>
+      {/* Monumental Editorial Footer */}
+      <EditorialFooter />
     </div>
   );
 };

@@ -102,15 +102,15 @@ export const FluidBackdrop: React.FC<FluidBackdropProps> = ({ variant = 'light' 
 
     return Array.from({ length: SLAT_COUNT }, (_, idx) => {
       const t = idx / (SLAT_COUNT - 1);
-      // Bell-like intensity curve fading softly at left & right edges
-      const edgeFade = Math.sin(Math.PI * Math.pow(t, 0.92));
+      // Bell-like intensity curve with warmer presence along the left starting edge
+      const edgeFade = Math.sin(Math.PI * Math.pow(t, 0.9));
       const opacity = isDark
-        ? 0.22 + edgeFade * 0.56
-        : 0.28 + edgeFade * 0.68;
+        ? 0.28 + edgeFade * 0.56
+        : 0.44 + edgeFade * 0.54;
 
-      // Diagonal sweep from bottom-left (high topPct) to top-right (low topPct)
-      const topPct = lerp(42, -6, Math.pow(t, 0.88));
-      const heightPct = lerp(58, 78, Math.sin(Math.PI * t));
+      // Diagonal sweep starting higher on the left so the hero opening feels luminous
+      const topPct = lerp(14, -8, Math.pow(t, 0.88));
+      const heightPct = lerp(78, 92, Math.sin(Math.PI * t));
 
       const colorStart = interpolateStops(t, isDark ? DARK_UPPER_STOPS : LIGHT_UPPER_STOPS);
       const colorMid = interpolateStops(t, isDark ? DARK_MID_STOPS : LIGHT_MID_STOPS);
@@ -144,12 +144,17 @@ export const FluidBackdrop: React.FC<FluidBackdropProps> = ({ variant = 'light' 
       {/* Layer 1: Flowing liquid gradient underlayer */}
       <div className="absolute inset-0 overflow-hidden">
         <div
+          className={`absolute -top-24 -left-20 w-[56vw] h-[56vw] max-w-[700px] max-h-[700px] rounded-full blur-3xl opacity-85 ${
+            isDark ? 'fluid-blob-dark-1' : 'fluid-blob-1'
+          }`}
+        />
+        <div
           className={`absolute -bottom-24 -left-24 w-[62vw] h-[62vw] max-w-[780px] max-h-[780px] rounded-full blur-3xl ${
             isDark ? 'fluid-blob-dark-1' : 'fluid-blob-1'
           }`}
         />
         <div
-          className={`absolute top-[12%] left-[24%] w-[52vw] h-[52vw] max-w-[680px] max-h-[680px] rounded-full blur-3xl ${
+          className={`absolute top-[10%] left-[22%] w-[54vw] h-[54vw] max-w-[700px] max-h-[700px] rounded-full blur-3xl ${
             isDark ? 'fluid-blob-dark-2' : 'fluid-blob-2'
           }`}
         />
