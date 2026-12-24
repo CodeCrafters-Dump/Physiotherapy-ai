@@ -1,6 +1,7 @@
 import React from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AppProvider } from './context/AppContext';
+import { PageTransition } from './components/ui/PageTransition';
 import { CameraSetupPage } from './pages/CameraSetupPage';
 import { ExerciseInstructionPage } from './pages/ExerciseInstructionPage';
 import { ExerciseLibraryPage } from './pages/ExerciseLibraryPage';
@@ -17,20 +18,23 @@ export const App: React.FC = () => {
   return (
     <AppProvider>
       <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<LandingPage />} />
-          <Route path="/sign-in" element={<SignInPage />} />
-          <Route path="/dashboard" element={<HomeDashboardPage />} />
-          <Route path="/exercises" element={<ExerciseLibraryPage />} />
-          <Route path="/exercises/:exerciseId" element={<ExerciseInstructionPage />} />
-          <Route path="/exercises/:exerciseId/setup" element={<CameraSetupPage />} />
-          <Route path="/exercises/:exerciseId/track" element={<LiveTrackingPage />} />
-          <Route path="/sessions/:sessionId" element={<SessionResultsPage />} />
-          <Route path="/progress" element={<ProgressPage />} />
-          <Route path="/history" element={<SessionHistoryPage />} />
-          <Route path="/settings" element={<ProfileSettingsPage />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+        <PageTransition>
+          <Routes>
+            <Route path="/" element={<LandingPage />} />
+            <Route path="/sign-in" element={<SignInPage defaultMode="signin" />} />
+            <Route path="/sign-up" element={<SignInPage defaultMode="signup" />} />
+            <Route path="/dashboard" element={<HomeDashboardPage />} />
+            <Route path="/exercises" element={<ExerciseLibraryPage />} />
+            <Route path="/exercises/:exerciseId" element={<ExerciseInstructionPage />} />
+            <Route path="/exercises/:exerciseId/setup" element={<CameraSetupPage />} />
+            <Route path="/exercises/:exerciseId/track" element={<LiveTrackingPage />} />
+            <Route path="/sessions/:sessionId" element={<SessionResultsPage />} />
+            <Route path="/progress" element={<ProgressPage />} />
+            <Route path="/history" element={<SessionHistoryPage />} />
+            <Route path="/settings" element={<ProfileSettingsPage />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </PageTransition>
       </BrowserRouter>
     </AppProvider>
   );
