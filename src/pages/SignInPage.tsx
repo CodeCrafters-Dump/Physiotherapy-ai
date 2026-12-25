@@ -6,6 +6,10 @@ import { MaterialIcon } from '../components/ui/MaterialIcon';
 import { TurnstileWidget } from '../components/ui/TurnstileWidget';
 import { DominoOtpInput, type DominoOtpPhase } from '../components/ui/DominoOtpInput';
 import {
+  PasswordAtelierInput,
+  type PasswordInputPhase,
+} from '../components/ui/PasswordAtelierInput';
+import {
   getKeepSignedInPreference,
   isSupabaseConfigured,
   setKeepSignedInPreference,
@@ -61,7 +65,7 @@ export const SignInPage: React.FC<SignInPageProps> = ({ defaultMode = 'signin' }
   const [name, setName] = useState(settings.displayName === 'Guest Mover' ? '' : settings.displayName);
   const [email, setEmail] = useState(settings.email);
   const [password, setPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
+  const [pwPhase, setPwPhase] = useState<PasswordInputPhase>('idle');
   const [otpValue, setOtpValue] = useState('');
   const [otpPhase, setOtpPhase] = useState<DominoOtpPhase>('idle');
   const [lastErrorCode, setLastErrorCode] = useState<string | null>(null);
@@ -107,6 +111,7 @@ export const SignInPage: React.FC<SignInPageProps> = ({ defaultMode = 'signin' }
     setOtpStep('email');
     setOtpValue('');
     setOtpPhase('idle');
+    setPwPhase('idle');
     setLastErrorCode(null);
     setErrorMsg(null);
     setStatusMsg(null);
@@ -255,6 +260,7 @@ export const SignInPage: React.FC<SignInPageProps> = ({ defaultMode = 'signin' }
     }
 
     setSubmitting(true);
+    setPwPhase('checking');
     setKeepSignedInPreference(keepSignedIn);
     try {
       if (isSignUp) {
@@ -265,18 +271,28 @@ export const SignInPage: React.FC<SignInPageProps> = ({ defaultMode = 'signin' }
           settings.defaultTargetReps || 12,
           captchaToken ?? undefined,
         );
+        setPwPhase('success');
         if (data.session) {
-          navigate('/dashboard');
+          window.setTimeout(() => {
+            navigate('/dashboard');
+          }, 900);
         } else {
           setStatusMsg('Check your email to confirm your account, then sign in.');
         }
       } else {
         await signInWithEmail(normalizedEmail, password, captchaToken ?? undefined);
-        navigate('/dashboard');
+        setPwPhase('success');
+        window.setTimeout(() => {
+          navigate('/dashboard');
+        }, 900);
       }
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Authentication failed. Please try again.';
+      setPwPhase('error');
       setErrorMsg(message);
+      window.setTimeout(() => {
+        setPwPhase('idle');
+      }, 900);
     } finally {
       if (requiresCaptcha) {
         setCaptchaReset((n) => n + 1);
@@ -453,6 +469,7 @@ export const SignInPage: React.FC<SignInPageProps> = ({ defaultMode = 'signin' }
                           setOtpStep('email');
                           setOtpValue('');
                           setOtpPhase('idle');
+                          setPwPhase('idle');
                           setLastErrorCode(null);
                           setErrorMsg(null);
                           setStatusMsg(null);
@@ -543,32 +560,17 @@ export const SignInPage: React.FC<SignInPageProps> = ({ defaultMode = 'signin' }
                   </label>
 
                   {effectiveMethod === 'password' && (
-                    <label className="flex flex-col gap-1 group">
-                      <span className="font-mono text-[10.5px] uppercase tracking-[0.2em] text-on-surface-variant group-focus-within:text-coral transition-colors">
-                        Password
-                      </span>
-                      <div className="relative flex items-center">
-                        <input
-                          type={showPassword ? 'text' : 'password'}
-                          value={password}
-                          onChange={(e) => setPassword(e.target.value)}
-                          placeholder="••••••••"
-                          autoComplete={isSignUp ? 'new-password' : 'current-password'}
-                          className="w-full py-2.5 pr-9 bg-transparent border-0 border-b border-ink/20 text-[15.5px] font-body text-on-surface placeholder:text-on-surface-variant/45 focus:border-coral focus:outline-none transition-colors"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => setShowPassword((prev) => !prev)}
-                          aria-label={showPassword ? 'Hide password' : 'Show password'}
-                          className="absolute right-0 p-1.5 text-on-surface-variant/65 hover:text-coral transition-colors cursor-pointer rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral"
-                        >
-                          <MaterialIcon
-                            name={showPassword ? 'visibility_off' : 'visibility'}
-                            className="text-[19px]"
-                          />
-                        </button>
-                      </div>
-                    </label>
+                    <PasswordAtelierInput
+                      value={password}
+                      onChange={(next) => {
+                        setPassword(next);
+                        if (pwPhase === 'error') setPwPhase('idle');
+                        setErrorMsg(null);
+                      }}
+                      phase={pwPhase}
+                      isSignUp={isSignUp}
+                      disabled={submitting}
+                    />
                   )}
                 </>
               ) : (

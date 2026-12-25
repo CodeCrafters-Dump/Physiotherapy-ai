@@ -929,6 +929,62 @@
   animation: dominoRailScan 1.15s ease-in-out infinite;
 }
 
+/* Minimalist Password Atelier micro-animations */
+@keyframes pwMicroShake {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  20% { transform: translate3d(-5px, 0, 0); }
+  40% { transform: translate3d(5px, 0, 0); }
+  60% { transform: translate3d(-3px, 0, 0); }
+  80% { transform: translate3d(3px, 0, 0); }
+}
+
+@keyframes pwSuccessEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.pw-micro-shake {
+  animation: pwMicroShake 380ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+.pw-success-enter {
+  animation: pwSuccessEnter 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes pwDialSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes pwCheckDraw {
+  from { stroke-dashoffset: 24; }
+  to { stroke-dashoffset: 0; }
+}
+
+.pw-dial-spin {
+  animation: pwDialSpin 2.2s linear infinite;
+}
+
+.pw-check-draw {
+  stroke-dasharray: 24;
+  animation: pwCheckDraw 360ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes pwDrumSpin {
+  0% { transform: translate3d(0, -342px, 0); }
+  100% { transform: translate3d(0, -722px, 0); }
+}
+
+.pw-drum-spin {
+  animation: pwDrumSpin 0.72s linear infinite;
+}
+
 /* Mobile 60fps optimization — preserves visual look while eliminating heavy per-frame repaints */
 @media (max-width: 767px) {
   .fluid-blob-1,
