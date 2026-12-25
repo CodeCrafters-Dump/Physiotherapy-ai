@@ -104,24 +104,20 @@ export const AppShell: React.FC<AppShellProps> = ({
             setHovered(false);
           }
         }}
-        className={`hidden md:flex md:flex-col md:justify-between fixed left-4 top-4 bottom-4 z-40 rounded-[28px] overflow-hidden border backdrop-blur-2xl select-none transition-[width,box-shadow] duration-[360ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        className={`hidden md:flex md:flex-col md:justify-between fixed left-4 top-4 bottom-4 z-40 rounded-[28px] overflow-hidden border backdrop-blur-2xl select-none transition-[width,box-shadow] duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
           hovered
-            ? 'w-[224px] shadow-[0_28px_64px_-18px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.16)]'
-            : 'w-[68px] shadow-[0_18px_42px_-16px_rgba(0,0,0,0.42),inset_0_1px_0_rgba(255,255,255,0.14)]'
+            ? 'w-[224px] shadow-[0_24px_60px_-20px_rgba(227,77,50,0.30),0_8px_24px_-12px_rgba(20,16,14,0.12),inset_0_1px_0_rgba(255,255,255,0.65)]'
+            : 'w-[68px] shadow-[0_16px_40px_-18px_rgba(227,77,50,0.24),0_4px_16px_-10px_rgba(20,16,14,0.08),inset_0_1px_0_rgba(255,255,255,0.6)]'
         } ${
           isDark
-            ? 'bg-[#121216]/88 border-white/[0.11]'
-            : 'bg-[#1D1816]/86 border-white/[0.14]'
+            ? 'kaivalya-sidebar-glass--dark border-white/[0.14]'
+            : 'kaivalya-sidebar-glass--light border-white/80'
         }`}
       >
-        {/* Subtle warm sunset-coral ambient backlight glowing inside the dark frosted rail */}
+        {/* Live animated fluted-glass vertical rib creases matching the Landing Page */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-20 -left-14 w-44 h-44 rounded-full bg-gradient-to-br from-[#FF8E52]/26 via-[#E34D32]/16 to-transparent blur-2xl"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -bottom-24 -right-14 w-44 h-44 rounded-full bg-gradient-to-tl from-[#C8375B]/20 via-[#E34D32]/10 to-transparent blur-2xl"
+          className="kaivalya-sidebar-ribs pointer-events-none absolute inset-0"
         />
 
         {/* Top: Logo + Wordmark (auto-reveals on hover) */}
@@ -134,14 +130,14 @@ export const AppShell: React.FC<AppShellProps> = ({
             >
               <KaivalyaMark className="w-[32px] h-[32px] shrink-0 transition-transform duration-300 group-hover:scale-105" />
               <span
-                className={`overflow-hidden whitespace-nowrap transition-all duration-[280ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                className={`overflow-hidden whitespace-nowrap transition-all duration-[300ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
                   hovered
                     ? 'opacity-100 translate-x-0 max-w-[120px]'
                     : 'opacity-0 -translate-x-2 max-w-0 pointer-events-none'
                 }`}
               >
                 <span
-                  className="text-[20px] leading-none tracking-[0.02em] bg-gradient-to-r from-[#FFF5EE] via-[#FF8E52] to-[#E35D82] bg-clip-text text-transparent"
+                  className="text-[20px] leading-none tracking-[0.02em] bg-gradient-to-r from-[#2D211D] via-[#E34D32] to-[#C8375B] dark:from-[#FFF5EE] dark:via-[#FF8E52] dark:to-[#E35D82] bg-clip-text text-transparent"
                   style={{ fontFamily: "'Samarkan', 'Cormorant Garamond', serif" }}
                 >
                   kaivalya
@@ -150,7 +146,11 @@ export const AppShell: React.FC<AppShellProps> = ({
             </Link>
           </div>
 
-          <div className="mx-3.5 h-px bg-white/10 mb-3.5" />
+          <div
+            className={`mx-3.5 h-px mb-3.5 ${
+              isDark ? 'bg-white/12' : 'bg-[#2D211D]/10'
+            }`}
+          />
 
           {/* Nav Stack with Cross-Route Smoothly Gliding Active Pill */}
           <nav
@@ -161,14 +161,18 @@ export const AppShell: React.FC<AppShellProps> = ({
             {/* Single Smooth GPU-Sliding Active Pill */}
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute top-0 left-[11px] right-[11px] rounded-[14px] bg-gradient-to-r from-[#FF8E52]/24 via-[#E34D32]/20 to-white/[0.08] border border-[#FF9A62]/35 shadow-[0_6px_20px_-8px_rgba(227,77,50,0.45),inset_0_1px_0_rgba(255,255,255,0.16)] transition-transform duration-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
+              className={`pointer-events-none absolute top-0 left-[11px] right-[11px] rounded-[14px] transition-transform duration-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                isDark
+                  ? 'bg-gradient-to-r from-white/18 via-[#FF8E52]/20 to-white/10 border border-white/20 shadow-[0_6px_20px_-8px_rgba(227,77,50,0.45),inset_0_1px_0_rgba(255,255,255,0.22)]'
+                  : 'bg-white/92 border border-white shadow-[0_8px_22px_-8px_rgba(227,77,50,0.32),inset_0_1px_0_#FFFFFF]'
+              }`}
               style={{
                 height: `${ROW_HEIGHT}px`,
                 transform: `translate3d(0, ${pillIdx * ROW_PITCH}px, 0)`,
               }}
             >
-              {/* Clean vertical luminous coral filament */}
-              <span className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-[18px] rounded-r-full bg-gradient-to-b from-[#FFB06B] to-[#E34D32] shadow-[0_0_8px_rgba(255,142,82,0.65)]" />
+              {/* Clean vertical sunset-coral filament */}
+              <span className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-[18px] rounded-r-full bg-gradient-to-b from-[#FF8E52] to-[#E34D32]" />
             </span>
 
             {NAV_ITEMS.map((item, idx) => {
@@ -179,20 +183,24 @@ export const AppShell: React.FC<AppShellProps> = ({
                   to={item.to}
                   className={`group relative z-10 flex items-center rounded-[14px] pl-[12px] pr-2.5 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral ${
                     isActive
-                      ? 'text-white'
-                      : 'text-white/58 hover:text-white hover:bg-white/[0.05]'
+                      ? isDark
+                        ? 'text-white'
+                        : 'text-[#1A1311]'
+                      : isDark
+                        ? 'text-white/65 hover:text-white hover:bg-white/[0.08]'
+                        : 'text-[#4A3832]/80 hover:text-[#1A1311] hover:bg-white/35'
                   }`}
                   style={{ height: `${ROW_HEIGHT}px` }}
                 >
                   <MaterialIcon
                     name={item.icon}
                     className={`text-[21px] shrink-0 transition-colors duration-200 ${
-                      isActive ? 'text-[#FF9A66]' : 'group-hover:text-white/95'
+                      isActive ? 'text-coral' : ''
                     }`}
                   />
 
                   <span
-                    className={`ml-3.5 font-label text-[13.5px] whitespace-nowrap overflow-hidden transition-all duration-[260ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    className={`ml-3.5 font-label text-[13.5px] whitespace-nowrap overflow-hidden transition-all duration-[280ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
                       isActive ? 'font-semibold' : 'font-medium'
                     } ${
                       hovered
@@ -211,13 +219,21 @@ export const AppShell: React.FC<AppShellProps> = ({
         {/* Bottom: ThemeSwitch (on hover) + Profile Orb */}
         <div className="relative z-10 flex flex-col gap-2.5 p-3">
           <div
-            className={`flex items-center justify-between px-2.5 rounded-[14px] bg-white/[0.05] border border-white/10 overflow-hidden transition-all duration-[280ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            className={`flex items-center justify-between px-2.5 rounded-[14px] border overflow-hidden transition-all duration-[280ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              isDark
+                ? 'bg-white/[0.06] border-white/12'
+                : 'bg-white/48 border-white/70'
+            } ${
               hovered
                 ? 'opacity-100 max-h-[48px] py-1.5'
                 : 'opacity-0 max-h-0 py-0 border-transparent pointer-events-none'
             }`}
           >
-            <span className="font-label text-[12px] font-medium text-white/75 whitespace-nowrap">
+            <span
+              className={`font-label text-[12px] font-medium whitespace-nowrap ${
+                isDark ? 'text-white/80' : 'text-[#4A3832]'
+              }`}
+            >
               {isDark ? 'Dark' : 'Light'}
             </span>
             <ThemeSwitch />
@@ -225,9 +241,11 @@ export const AppShell: React.FC<AppShellProps> = ({
 
           <Link
             to="/settings"
-            className="group flex items-center rounded-[14px] p-1 hover:bg-white/[0.06] transition-colors duration-200"
+            className={`group flex items-center rounded-[14px] p-1 transition-colors duration-200 ${
+              isDark ? 'hover:bg-white/[0.08]' : 'hover:bg-white/40'
+            }`}
           >
-            <span className="w-9 h-9 rounded-full bg-gradient-to-br from-[#F7F3EE] to-[#DDD3C7] text-[#1A1412] flex items-center justify-center font-label text-[12px] font-bold shrink-0 shadow-sm transition-transform duration-200 group-hover:scale-105">
+            <span className="w-9 h-9 rounded-full bg-gradient-to-br from-[#FF8E52] via-[#E34D32] to-[#C8375B] text-white flex items-center justify-center font-label text-[12px] font-bold shrink-0 shadow-[0_6px_16px_-6px_rgba(227,77,50,0.55)] transition-transform duration-200 group-hover:scale-105">
               {initials}
             </span>
             <div
@@ -237,10 +255,18 @@ export const AppShell: React.FC<AppShellProps> = ({
                   : 'opacity-0 -translate-x-2 max-w-0 pointer-events-none'
               }`}
             >
-              <span className="font-label text-[12.5px] font-semibold text-white truncate">
+              <span
+                className={`font-label text-[12.5px] font-semibold truncate ${
+                  isDark ? 'text-white' : 'text-[#1A1311]'
+                }`}
+              >
                 {settings.displayName}
               </span>
-              <span className="font-body text-[11px] text-white/60 truncate">
+              <span
+                className={`font-body text-[11px] truncate ${
+                  isDark ? 'text-white/65' : 'text-[#5E4A42]'
+                }`}
+              >
                 {streak > 0 ? `${streak} day streak` : 'Start your streak'}
               </span>
             </div>
@@ -255,13 +281,13 @@ export const AppShell: React.FC<AppShellProps> = ({
         {children}
       </main>
 
-      {/* Mobile Floating Dark Frosted Glass Taskbar with Smooth Gliding Pill */}
+      {/* Mobile Floating Sunset Frosted Glass Taskbar with Smooth Gliding Pill */}
       <nav
         aria-label="Mobile navigation"
-        className={`md:hidden fixed bottom-3 left-3 right-3 z-40 rounded-full backdrop-blur-2xl border px-2 py-2 shadow-[0_18px_40px_-14px_rgba(0,0,0,0.52),inset_0_1px_0_rgba(255,255,255,0.14)] ${
+        className={`md:hidden fixed bottom-3 left-3 right-3 z-40 rounded-full overflow-hidden backdrop-blur-2xl border px-2 py-2 ${
           isDark
-            ? 'bg-[#121216]/90 border-white/12'
-            : 'bg-[#1D1816]/88 border-white/14'
+            ? 'kaivalya-sidebar-glass--dark border-white/15 shadow-[0_18px_40px_-14px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.14)]'
+            : 'kaivalya-sidebar-glass--light border-white/85 shadow-[0_18px_38px_-14px_rgba(227,77,50,0.28),inset_0_1px_0_rgba(255,255,255,0.85)]'
         }`}
       >
         <div className="relative grid grid-cols-5 items-center">
@@ -271,7 +297,13 @@ export const AppShell: React.FC<AppShellProps> = ({
             className="pointer-events-none absolute top-0 bottom-0 w-1/5 px-1 transition-transform duration-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
             style={{ transform: `translate3d(${pillIdx * 100}%, 0, 0)` }}
           >
-            <span className="block w-full h-full rounded-full bg-gradient-to-r from-[#FF8E52]/28 to-[#E34D32]/24 border border-[#FF9A62]/35" />
+            <span
+              className={`block w-full h-full rounded-full ${
+                isDark
+                  ? 'bg-white/15 border border-white/20'
+                  : 'bg-white/92 border border-white shadow-[0_4px_12px_-4px_rgba(227,77,50,0.32)]'
+              }`}
+            />
           </span>
 
           {NAV_ITEMS.map((item, idx) => {
@@ -281,7 +313,11 @@ export const AppShell: React.FC<AppShellProps> = ({
                 key={item.to}
                 to={item.to}
                 className={`relative z-10 flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-full transition-colors duration-200 ${
-                  isActive ? 'text-[#FF9A66]' : 'text-white/60 hover:text-white'
+                  isActive
+                    ? 'text-coral'
+                    : isDark
+                      ? 'text-white/65 hover:text-white'
+                      : 'text-[#4A3832]/80 hover:text-[#1A1311]'
                 }`}
               >
                 <MaterialIcon name={item.icon} className="text-[20px]" />
