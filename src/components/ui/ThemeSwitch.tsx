@@ -254,6 +254,14 @@ export const ThemeSwitch: React.FC = () => {
     };
   }, [isDark]);
 
+  const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    toggleTheme({
+      x: rect.left + rect.width / 2,
+      y: rect.top + rect.height / 2,
+    });
+  };
+
   return (
     <button
       type="button"
@@ -261,8 +269,8 @@ export const ThemeSwitch: React.FC = () => {
       aria-checked={isDark}
       aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
       title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-      onClick={toggleTheme}
-      className={`theme-switch-track relative inline-flex items-center shrink-0 w-[59px] sm:w-[61px] h-[32px] sm:h-[33px] rounded-[11px] p-[2px] cursor-pointer transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral ${
+      onClick={handleClick}
+      className={`theme-switch-track relative inline-flex items-center shrink-0 w-[59px] sm:w-[61px] h-[32px] sm:h-[33px] rounded-[11px] p-[2px] cursor-pointer active:scale-[0.93] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral ${
         isDark
           ? 'bg-[#0E0F13] border border-white/10 shadow-[inset_0_2px_6px_rgba(0,0,0,0.85),0_1px_0_rgba(255,255,255,0.08)]'
           : 'bg-[#E5E1D8]/85 border border-black/10 shadow-[inset_0_2px_5px_rgba(20,18,16,0.14),0_1px_0_rgba(255,255,255,0.8)]'
