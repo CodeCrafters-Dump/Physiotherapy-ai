@@ -1,5 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { flushSync } from 'react-dom';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 
 export type ThemeMode = 'light' | 'dark';
 
@@ -16,6 +15,7 @@ interface ThemeContextValue {
 }
 
 const STORAGE_KEY = 'kaivalya-theme';
+const SLAT_COUNT = 14;
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
@@ -32,6 +32,8 @@ function getInitialTheme(): ThemeMode {
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [theme, setThemeState] = useState<ThemeMode>(getInitialTheme);
+  const transitionTimerRef = useRef<number | null>(null);
+  const cleanupTimerRef = useRef<number | null>(null);
 
   const applyThemeToDom = useCallback((mode: ThemeMode) => {
     const root = document.documentElement;
@@ -56,6 +58,13 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     applyThemeToDom(theme);
   }, [theme, applyThemeToDom]);
 
+  useEffect(() => {
+    return () => {
+      if (transitionTimerRef.current) window.clearTimeout(transitionTimerRef.current);
+      if (cleanupTimerRef.current) window.clearTimeout(cleanupTimerRef.current);
+    };
+  }, []);
+
   const setTheme = useCallback((mode: ThemeMode) => {
     setThemeState(mode);
   }, []);
@@ -67,67 +76,51 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         typeof window !== 'undefined' &&
         window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-      const x = origin?.x ?? window.innerWidth / 2;
-      const y = origin?.y ?? 32;
-      const maxRadius = Math.hypot(
-        Math.max(x, window.innerWidth - x),
-        Math.max(y, window.innerHeight - y),
-      );
-
-      // Clean optical eclipse ripple synced with the circular iris reveal
-      const spawnHalo = () => {
-        const ring = document.createElement('div');
-        ring.className = `theme-eclipse-ring ${
-          next === 'dark' ? 'theme-eclipse-ring--dark' : 'theme-eclipse-ring--light'
-        }`;
-        ring.style.left = `${x}px`;
-        ring.style.top = `${y}px`;
-        ring.style.setProperty('--eclipse-size', `${Math.ceil(maxRadius * 2)}px`);
-        ring.setAttribute('aria-hidden', 'true');
-        document.body.appendChild(ring);
-        ring.addEventListener('animationend', () => ring.remove(), { once: true });
-      };
-
-      const docWithTransition = document as Document & {
-        startViewTransition?: (cb: () => void) => {
-          ready: Promise<void>;
-          finished: Promise<void>;
-        };
-      };
-
-      if (prefersReduced || typeof docWithTransition.startViewTransition !== 'function') {
+      if (prefersReduced || typeof document === 'undefined') {
         setThemeState(next);
         return;
       }
 
-      const transition = docWithTransition.startViewTransition(() => {
-        flushSync(() => {
-          applyThemeToDom(next);
-          setThemeState(next);
-        });
-      });
+      // Clean up any in-flight shutter overlay if clicked rapidly
+      const existing = document.getElementById('kaivalya-fluted-transition');
+      if (existing) existing.remove();
+      if (transitionTimerRef.current) window.clearTimeout(transitionTimerRef.current);
+      if (cleanupTimerRef.current) window.clearTimeout(cleanupTimerRef.current);
 
-      spawnHalo();
+      // Compute origin column so the fluted-glass wave radiates from the ThemeSwitch button
+      const originPct = origin ? Math.max(0, Math.min(1, origin.x / window.innerWidth)) : 0.78;
+      const originIdx = Math.round(originPct * (SLAT_COUNT - 1));
 
-      transition.ready
-        .then(() => {
-          document.documentElement.animate(
-            {
-              clipPath: [
-                `circle(0px at ${x}px ${y}px)`,
-                `circle(${maxRadius}px at ${x}px ${y}px)`,
-              ],
-            },
-            {
-              duration: 740,
-              easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
-              pseudoElement: '::view-transition-new(root)',
-            },
-          );
-        })
-        .catch(() => {
-          // Safe fallback if transition is interrupted by rapid clicking
-        });
+      const overlay = document.createElement('div');
+      overlay.id = 'kaivalya-fluted-transition';
+      overlay.className = `fluted-shutter-overlay ${
+        next === 'dark' ? 'fluted-shutter--to-dark' : 'fluted-shutter--to-light'
+      }`;
+      overlay.setAttribute('aria-hidden', 'true');
+
+      for (let i = 0; i < SLAT_COUNT; i++) {
+        const slat = document.createElement('div');
+        slat.className = 'fluted-shutter-slat';
+        const dist = Math.abs(i - originIdx);
+        // Alternating gentle top/bottom rhythm with staggered cascade from the toggle
+        const delayMs = dist * 22;
+        slat.style.setProperty('--slat-delay', `${delayMs}ms`);
+        slat.style.setProperty('--slat-dir', i % 2 === 0 ? 'top' : 'bottom');
+        overlay.appendChild(slat);
+      }
+
+      document.body.appendChild(overlay);
+
+      // Swap theme seamlessly at the peak moment while all glass slats cover the viewport
+      transitionTimerRef.current = window.setTimeout(() => {
+        applyThemeToDom(next);
+        setThemeState(next);
+      }, 390);
+
+      // Remove overlay cleanly after the final slat finishes retracting
+      cleanupTimerRef.current = window.setTimeout(() => {
+        overlay.remove();
+      }, 1060);
     },
     [theme, applyThemeToDom],
   );
