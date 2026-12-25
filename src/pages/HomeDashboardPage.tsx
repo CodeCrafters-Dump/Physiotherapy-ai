@@ -8,6 +8,7 @@ import {
   formatDuration,
   getInitials,
 } from '../services/storage/sessionRepository';
+import step1Img from '../assets/step-1.jpg';
 
 function getGreeting(): string {
   const hour = new Date().getHours();
@@ -30,10 +31,9 @@ export const HomeDashboardPage: React.FC = () => {
   const stats = useMemo(() => {
     const todayKey = new Date().toISOString().slice(0, 10);
     const todaySessions = sessions.filter(
-      (s) => new Date(s.completedAt).toISOString().slice(0, 10) === todayKey
+      (s) => new Date(s.completedAt).toISOString().slice(0, 10) === todayKey,
     );
 
-    // Last 7 days bar chart data
     const days: { label: string; reps: number; isActive: boolean }[] = [];
     for (let i = 6; i >= 0; i -= 1) {
       const d = new Date();
@@ -56,20 +56,24 @@ export const HomeDashboardPage: React.FC = () => {
         ? Math.round(sessions.reduce((sum, s) => sum + s.formScore, 0) / sessions.length)
         : 0;
 
-    // Trend line points from up to 6 most recent sessions (chronological)
     const trendSessions = [...sessions].slice(0, 6).reverse();
     const polylinePoints =
       trendSessions.length >= 2
         ? trendSessions
             .map((s, idx) => {
               const x = 16 + (idx / (trendSessions.length - 1)) * 244;
-              const y = 92 - ((Math.max(50, Math.min(100, s.formScore)) - 50) / 50) * 68;
+              const y = 90 - ((Math.max(50, Math.min(100, s.formScore)) - 50) / 50) * 66;
               return `${x.toFixed(1)},${y.toFixed(1)}`;
             })
             .join(' ')
         : trendSessions.length === 1
-          ? `16,${(92 - ((Math.max(50, Math.min(100, trendSessions[0].formScore)) - 50) / 50) * 68).toFixed(1)} 260,${(92 - ((Math.max(50, Math.min(100, trendSessions[0].formScore)) - 50) / 50) * 68).toFixed(1)}`
+          ? `16,${(90 - ((Math.max(50, Math.min(100, trendSessions[0].formScore)) - 50) / 50) * 66).toFixed(1)} 260,${(90 - ((Math.max(50, Math.min(100, trendSessions[0].formScore)) - 50) / 50) * 66).toFixed(1)}`
           : '';
+
+    const areaPath =
+      trendSessions.length >= 2
+        ? `M 16,92 L ${polylinePoints.replace(/ /g, ' L ')} L 260,92 Z`
+        : '';
 
     return {
       todayCount: todaySessions.length,
@@ -77,127 +81,194 @@ export const HomeDashboardPage: React.FC = () => {
       maxReps,
       weeklyReps,
       avgScore,
-      trendSessions,
       polylinePoints,
+      areaPath,
     };
   }, [sessions]);
 
   const goalPercent = Math.min(
     100,
-    Math.round((stats.todayCount / Math.max(1, settings.dailyGoalSessions)) * 100)
+    Math.round((stats.todayCount / Math.max(1, settings.dailyGoalSessions)) * 100),
   );
-  const recentSessions = sessions.slice(0, 3);
+  const recentSessions = sessions.slice(0, 4);
 
   return (
-    <AppShell maxWidthClass="max-w-[1100px]">
-      {/* Header */}
-      <header className="flex items-center justify-between gap-gutter-md">
-        <div>
-          <h1 className="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface">
-            {getGreeting()}, {firstName}.
+    <AppShell maxWidthClass="max-w-[1120px]">
+      {/* Signature Editorial Header */}
+      <header className="flex items-end justify-between gap-4 pb-6 border-b border-ink/10 apple-enter">
+        <div className="flex flex-col gap-1.5">
+          <span className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.22em] text-coral">
+            <span className="w-1.5 h-1.5 rounded-full bg-coral" />
+            {todayStr}
+          </span>
+          <h1 className="text-[42px] sm:text-[56px] md:text-[64px] leading-[0.95] tracking-[-0.02em] text-on-surface flex flex-wrap items-baseline gap-x-2.5">
+            <span className="font-serif italic font-normal">{getGreeting()},</span>
+            <span className="font-script not-italic font-normal text-[56px] sm:text-[74px] md:text-[84px] leading-[0.82] bg-gradient-to-r from-[#FF7B39] via-[#E34D32] to-[#C8375B] bg-clip-text text-transparent pr-2">
+              {firstName}.
+            </span>
           </h1>
-          <p className="font-body text-body-md text-on-surface-variant">{todayStr}</p>
         </div>
+
         <Link
           to="/settings"
-          className="md:hidden w-10 h-10 rounded-full bg-dark-surface text-dark-on-surface flex items-center justify-center font-label text-label-md"
+          className="md:hidden w-10 h-10 rounded-full bg-gradient-to-br from-[#FF8E52] to-[#C8375B] text-white flex items-center justify-center font-label text-[12px] font-bold shrink-0 shadow-sm"
           aria-label="Profile and settings"
         >
           {getInitials(settings.displayName)}
         </Link>
+
+        <Link
+          to="/exercises/squat"
+          className="hidden sm:inline-flex editorial-link text-on-surface hover:text-coral shrink-0 mb-1"
+        >
+          <span className="font-serif italic text-[21px] leading-none">Start a session</span>
+          <MaterialIcon name="arrow_forward" className="text-[17px] text-coral" />
+        </Link>
       </header>
 
-      {/* Top Row */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch apple-enter">
-        <article className="lg:col-span-8 bg-dark-surface/95 backdrop-blur-xl text-dark-on-surface rounded-xl p-gutter-lg md:p-gutter-xl flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-lg apple-card">
-          <div className="flex flex-col gap-gutter-sm">
-            <span className="inline-flex items-center gap-gutter-xs self-start px-3 py-1 rounded-full bg-dark-surface-elevated text-dark-on-surface font-label text-label-md">
-              <span className="w-2 h-2 rounded-full bg-coral" />
-              Camera ready
+      {/* Primary Hero Row — Editorial Photography Feature + Serene Daily Rhythm Ledger */}
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch apple-enter apple-delay-1">
+        {/* Left: Luminous Full-Bleed Photography Card */}
+        <article className="lg:col-span-8 group relative rounded-[28px] overflow-hidden min-h-[290px] sm:min-h-[320px] flex flex-col justify-end border border-white/75 shadow-[0_24px_56px_-22px_rgba(227,77,50,0.28)]">
+          <img
+            src={step1Img}
+            alt="Minimalist sunlit home studio prepared for posture tracking"
+            className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-t from-[#18110F]/84 via-[#18110F]/34 to-transparent"
+          />
+
+          <div className="relative z-10 p-6 sm:p-8 flex flex-col gap-3.5">
+            <span className="inline-flex items-center gap-1.5 self-start px-3 py-1 rounded-full bg-white/18 backdrop-blur-md border border-white/25 font-mono text-[10.5px] uppercase tracking-[0.16em] text-white/95">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#FF8E52]" />
+              Camera ready · 33 pts
             </span>
-            <h2 className="font-headline text-headline-md text-dark-on-surface">Ready to move?</h2>
-            <p className="font-body text-body-md text-dark-on-surface-muted max-w-md">
-              Start a Bodyweight Squat session with live MediaPipe pose cues and automatic rep counting.
-            </p>
-            <div className="flex flex-wrap items-center gap-gutter-sm pt-gutter-xs">
+
+            <div className="flex flex-col gap-1 max-w-[460px]">
+              <h2 className="font-serif italic text-[38px] sm:text-[46px] leading-[0.98] text-white">
+                Ready to move?
+              </h2>
+              <p className="font-body text-[14px] leading-[1.6] text-white/80">
+                Begin a calm, guided Bodyweight Squat set with private in-browser pose tracking.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-4 pt-1">
               <Link
                 to="/exercises/squat"
-                className="inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-3.5 rounded-full bg-primary text-on-primary font-label text-label-lg shrink-0 liquid-glass-primary"
+                className="group/btn inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white text-[#1A1412] font-label text-[13px] font-semibold shadow-sm hover:bg-[#FFF5EE] transition-all duration-200"
               >
-                <span>Start Squat session</span>
-                <MaterialIcon name="arrow_forward" className="text-title-md" />
+                <span>Start Squat</span>
+                <MaterialIcon
+                  name="arrow_forward"
+                  className="text-[15px] text-coral transition-transform duration-200 group-hover/btn:translate-x-0.5"
+                />
               </Link>
               <Link
                 to="/exercises"
-                className="inline-flex items-center justify-center px-gutter-md py-3 rounded-full bg-dark-surface-elevated text-dark-on-surface border border-outline/40 font-label text-label-lg liquid-glass-dark"
+                className="inline-flex items-center gap-1.5 font-label text-[13px] font-medium text-white/88 hover:text-white underline underline-offset-4 decoration-white/40 hover:decoration-white transition-colors"
               >
-                All exercises
+                Browse library
               </Link>
             </div>
           </div>
-          <div className="w-full sm:w-52 h-36 sm:h-40 rounded-lg overflow-hidden shrink-0 border border-dark-surface-elevated">
-            <img
-              src="https://lh3.googleusercontent.com/aida/ALJJyrCN50jlVhZpcJ8lBSObPEOMtWl3gCIkSfq60fpYIgYdJnjRktpR3HRNO2aJyv-e86Q9NgR_DCIarSeMN5Tx1toNYfmKI8RZoLM_fdjfKQq9zPa7tWgwkvmTwwP3WUNS70UwWACc4Ll2oNpO9qp9ss2LTnwKBwQN3Idj2d-iyZNu1sBk0nIIwPSaUBlHycs80utNhp57epQkpgYSPLqxuhDBg-5dPTwKkrXphY_BwrbHhzBY9xv-aEDp"
-              alt="Preparing for a live camera-tracked home workout"
-              className="w-full h-full object-cover object-center"
-            />
-          </div>
         </article>
 
-        <article className="lg:col-span-4 bg-surface-container-lowest/75 backdrop-blur-xl rounded-xl border border-outline-variant/80 p-gutter-lg flex flex-col justify-between gap-gutter-md apple-card">
+        {/* Right: Serene Frosted Glass Daily Rhythm Column */}
+        <article className="lg:col-span-4 rounded-[28px] bg-white/55 backdrop-blur-2xl border border-white/80 p-6 sm:p-7 flex flex-col justify-between gap-6 shadow-[0_18px_46px_-22px_rgba(20,16,14,0.12),inset_0_1px_0_rgba(255,255,255,0.85)]">
           <div className="flex items-center justify-between">
-            <span className="font-label text-label-md text-on-surface-variant">Today’s goal</span>
-            <span className="px-2.5 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm">
-              {streak > 0 ? `${streak} day streak` : 'Day 1'}
+            <span className="font-mono text-[10.5px] uppercase tracking-[0.2em] text-on-surface-variant">
+              Today’s rhythm
+            </span>
+            <span className="font-mono text-[11px] font-semibold text-coral">
+              {streak > 0 ? `${streak}d streak` : 'Day 1'}
             </span>
           </div>
-          <div>
-            <p className="font-headline text-headline-sm text-on-surface tabular-nums">
-              {stats.todayCount} of {settings.dailyGoalSessions} sessions
-            </p>
-            <div className="w-full h-2.5 rounded-full bg-surface-container-low mt-gutter-sm overflow-hidden">
+
+          <div className="flex flex-col gap-3">
+            <div className="flex items-baseline gap-1.5">
+              <span className="font-serif italic text-[54px] leading-none text-on-surface tabular-nums">
+                {stats.todayCount}
+              </span>
+              <span className="font-serif italic text-[26px] leading-none text-on-surface-variant/75">
+                / {settings.dailyGoalSessions}
+              </span>
+              <span className="font-body text-[13px] text-on-surface-variant ml-1">
+                sessions
+              </span>
+            </div>
+            <div className="w-full h-[3px] rounded-full bg-ink/10 overflow-hidden">
               <div
-                className="h-full rounded-full bg-coral transition-all duration-300"
+                className="h-full rounded-full bg-gradient-to-r from-[#FF8E52] to-[#C8375B] transition-all duration-500 ease-out"
                 style={{ width: `${goalPercent}%` }}
               />
             </div>
           </div>
-          <p className="font-body text-body-sm text-on-surface-variant">
-            {stats.todayCount >= settings.dailyGoalSessions
-              ? 'Daily goal reached — nice work!'
-              : 'Suggested next: Bodyweight Squat (4 min)'}
-          </p>
+
+          <div className="pt-4 border-t border-ink/10 grid grid-cols-2 gap-4">
+            <div className="flex flex-col">
+              <span className="font-serif italic text-[28px] leading-none text-on-surface tabular-nums">
+                {stats.weeklyReps}
+              </span>
+              <span className="font-body text-[11.5px] text-on-surface-variant mt-1">
+                Reps this week
+              </span>
+            </div>
+            <div className="flex flex-col">
+              <span className="font-serif italic text-[28px] leading-none text-on-surface tabular-nums">
+                {stats.avgScore > 0 ? `${stats.avgScore}` : '—'}
+              </span>
+              <span className="font-body text-[11.5px] text-on-surface-variant mt-1">
+                Avg form score
+              </span>
+            </div>
+          </div>
         </article>
       </section>
 
-      {/* Charts Row */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch apple-enter apple-delay-1">
+      {/* Insights Row — Clean Frosted Glass Panels */}
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch apple-enter apple-delay-2">
         {/* Weekly Activity */}
-        <article className="lg:col-span-7 bg-surface-container-lowest/75 backdrop-blur-xl rounded-xl border border-outline-variant/80 p-gutter-lg flex flex-col justify-between gap-gutter-md apple-card">
-          <div className="flex items-center justify-between">
+        <article className="lg:col-span-7 rounded-[28px] bg-white/48 backdrop-blur-2xl border border-white/75 p-6 sm:p-7 flex flex-col justify-between gap-6 shadow-[0_16px_42px_-22px_rgba(20,16,14,0.1),inset_0_1px_0_rgba(255,255,255,0.8)]">
+          <div className="flex items-baseline justify-between gap-4">
             <div>
-              <h2 className="font-title text-title-lg text-on-surface">Weekly activity</h2>
-              <p className="font-body text-body-sm text-on-surface-variant">Completed reps (last 7 days)</p>
+              <h2 className="font-serif italic text-[28px] leading-tight text-on-surface">
+                Weekly activity
+              </h2>
+              <p className="font-body text-[12.5px] text-on-surface-variant">
+                Completed reps over the past 7 days
+              </p>
             </div>
-            <span className="font-mono text-mono-md text-primary tabular-nums">
+            <span className="font-mono text-[12px] font-semibold text-coral tabular-nums">
               {stats.weeklyReps} reps
             </span>
           </div>
-          <div className="grid grid-cols-7 gap-gutter-sm items-end h-36 pt-gutter-md">
+
+          <div className="grid grid-cols-7 gap-3 items-end h-32 pt-2">
             {stats.days.map((day, idx) => {
-              const heightPct = day.reps > 0 ? Math.max(18, Math.round((day.reps / stats.maxReps) * 100)) : 8;
+              const heightPct =
+                day.reps > 0 ? Math.max(20, Math.round((day.reps / stats.maxReps) * 100)) : 10;
               return (
-                <div key={`${day.label}-${idx}`} className="flex flex-col items-center gap-gutter-xs h-full justify-end">
-                  <div
-                    className={`w-full max-w-8 rounded-t-md transition-all duration-300 ${
-                      day.isActive ? 'bg-coral' : 'bg-surface-container'
-                    }`}
-                    style={{ height: `${heightPct}%` }}
-                    title={`${day.reps} reps`}
-                  />
+                <div
+                  key={`${day.label}-${idx}`}
+                  className="flex flex-col items-center gap-2 h-full justify-end"
+                >
+                  <div className="w-full max-w-[30px] flex-1 flex items-end justify-center">
+                    <div
+                      className={`w-full rounded-full transition-all duration-500 ${
+                        day.isActive
+                          ? 'bg-gradient-to-t from-[#E34D32] to-[#FF9A62] shadow-[0_4px_12px_-4px_rgba(227,77,50,0.45)]'
+                          : 'bg-ink/10'
+                      }`}
+                      style={{ height: `${heightPct}%` }}
+                      title={`${day.reps} reps`}
+                    />
+                  </div>
                   <span
-                    className={`font-label text-label-sm ${
-                      day.isActive ? 'text-on-surface' : 'text-on-surface-variant'
+                    className={`font-mono text-[11px] ${
+                      day.isActive ? 'text-on-surface font-semibold' : 'text-on-surface-variant/75'
                     }`}
                   >
                     {day.label}
@@ -209,107 +280,142 @@ export const HomeDashboardPage: React.FC = () => {
         </article>
 
         {/* Form Trend */}
-        <article className="lg:col-span-5 bg-surface-container-lowest/75 backdrop-blur-xl rounded-xl border border-outline-variant/80 p-gutter-lg flex flex-col justify-between gap-gutter-md apple-card">
-          <div className="flex items-center justify-between">
+        <article className="lg:col-span-5 rounded-[28px] bg-white/48 backdrop-blur-2xl border border-white/75 p-6 sm:p-7 flex flex-col justify-between gap-5 shadow-[0_16px_42px_-22px_rgba(20,16,14,0.1),inset_0_1px_0_rgba(255,255,255,0.8)]">
+          <div className="flex items-baseline justify-between gap-4">
             <div>
-              <h2 className="font-title text-title-lg text-on-surface">Form trend</h2>
-              <p className="font-body text-body-sm text-on-surface-variant">Average posture score</p>
+              <h2 className="font-serif italic text-[28px] leading-tight text-on-surface">
+                Form trend
+              </h2>
+              <p className="font-body text-[12.5px] text-on-surface-variant">
+                Posture score progression
+              </p>
             </div>
-            <span className="font-mono text-mono-md text-success tabular-nums">
+            <span className="font-mono text-[12px] font-semibold text-coral tabular-nums">
               {stats.avgScore > 0 ? `${stats.avgScore} avg` : '—'}
             </span>
           </div>
 
           {stats.polylinePoints ? (
-            <svg viewBox="0 0 280 110" className="w-full h-28" role="img" aria-label="Form score trend line chart">
-              <line x1="12" y1="92" x2="268" y2="92" stroke="#E6E3DC" strokeWidth="1" />
-              <line x1="12" y1="54" x2="268" y2="54" stroke="#E6E3DC" strokeWidth="1" strokeDasharray="3 3" />
+            <svg
+              viewBox="0 0 280 105"
+              className="w-full h-28"
+              role="img"
+              aria-label="Form score trend line chart"
+            >
+              <defs>
+                <linearGradient id="trendAreaFill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#E34D32" stopOpacity="0.28" />
+                  <stop offset="100%" stopColor="#E34D32" stopOpacity="0" />
+                </linearGradient>
+              </defs>
+              <line
+                x1="12"
+                y1="92"
+                x2="268"
+                y2="92"
+                stroke="currentColor"
+                strokeOpacity="0.12"
+                strokeWidth="1"
+              />
+              {stats.areaPath && <path d={stats.areaPath} fill="url(#trendAreaFill)" />}
               <polyline
                 points={stats.polylinePoints}
                 fill="none"
                 stroke="#E34D32"
-                strokeWidth="3"
+                strokeWidth="2.5"
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 className="animate-chart-line"
               />
             </svg>
           ) : (
-            <div className="h-28 rounded-lg bg-surface-container-low/70 flex items-center justify-center px-4 text-center">
-              <p className="font-body text-body-sm text-on-surface-variant">
-                Complete your first tracked session to see your form score trend.
+            <div className="py-5 border-y border-ink/10 flex flex-col gap-1">
+              <p className="font-serif italic text-[20px] leading-snug text-on-surface/85">
+                Your curve begins after session one.
+              </p>
+              <p className="font-body text-[12.5px] text-on-surface-variant">
+                Complete a tracked set to chart your posture consistency.
               </p>
             </div>
           )}
 
-          <Link to="/progress" className="font-label text-label-md text-primary hover:underline self-start">
-            View detailed trends →
+          <Link
+            to="/progress"
+            className="editorial-link text-on-surface hover:text-coral self-start"
+          >
+            <span className="font-label text-[12.5px] font-medium">View trends</span>
+            <MaterialIcon name="arrow_forward" className="text-[14px] text-coral" />
           </Link>
         </article>
       </section>
 
-      {/* Recent Sessions */}
-      <section className="flex flex-col gap-gutter-md apple-enter apple-delay-2">
-        <div className="flex items-center justify-between">
-          <h2 className="font-title text-title-lg text-on-surface">Recent sessions</h2>
+      {/* Recent Sessions — Open Hairline Editorial Ledger */}
+      <section className="flex flex-col gap-4 pt-2 apple-enter apple-delay-3">
+        <div className="flex items-baseline justify-between gap-4">
+          <h2 className="font-serif italic text-[32px] leading-none text-on-surface">
+            Recent sessions
+          </h2>
           <Link
             to="/history"
-            className="px-3 py-1 rounded-full bg-surface-container-lowest/85 backdrop-blur-md border border-outline-variant/80 font-label text-label-lg text-primary hover:bg-surface-container-lowest transition-colors duration-state-change"
+            className="editorial-link text-on-surface-variant hover:text-on-surface"
           >
-            See all history
+            <span className="font-label text-[12.5px] font-medium">All history</span>
+            <MaterialIcon name="arrow_forward" className="text-[14px] text-coral" />
           </Link>
         </div>
 
         {recentSessions.length === 0 ? (
-          <div className="bg-surface-container-lowest/75 backdrop-blur-xl rounded-xl border border-outline-variant/80 p-gutter-xl flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
-            <div>
-              <h3 className="font-title text-title-md text-on-surface">No sessions saved yet</h3>
-              <p className="font-body text-body-md text-on-surface-variant">
-                Finish a Bodyweight Squat session (camera or demo mode) and it will appear here automatically.
+          <div className="border-y border-ink/12 py-7 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+            <div className="flex flex-col gap-1">
+              <p className="font-serif italic text-[24px] leading-snug text-on-surface">
+                No sessions saved yet.
+              </p>
+              <p className="font-body text-[13.5px] text-on-surface-variant">
+                Finish a Bodyweight Squat session in camera or demo mode — it will appear here automatically.
               </p>
             </div>
             <Link
               to="/exercises/squat/setup"
-              className="inline-flex items-center justify-center px-gutter-lg py-2.5 rounded-full bg-primary text-on-primary font-label text-label-lg liquid-glass-primary shrink-0"
+              className="group inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full liquid-glass-primary shrink-0 self-start sm:self-auto"
             >
-              Launch camera check
+              <span className="font-label text-[13px] font-semibold">Launch camera check</span>
+              <MaterialIcon
+                name="arrow_forward"
+                className="text-[15px] transition-transform duration-200 group-hover:translate-x-0.5"
+              />
             </Link>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
+          <div className="flex flex-col divide-y divide-ink/10 border-y border-ink/12">
             {recentSessions.map((session) => (
               <Link
                 key={session.id}
                 to={`/sessions/${session.id}`}
-                className="bg-surface-container-lowest/75 backdrop-blur-xl rounded-xl border border-outline-variant/80 p-gutter-lg flex flex-col justify-between gap-gutter-md hover:border-coral apple-card"
+                className="group py-4 flex items-center justify-between gap-4 hover:bg-white/25 transition-colors px-3 -mx-3 rounded-2xl"
               >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-title text-title-md text-on-surface truncate">
+                <div className="flex flex-col min-w-0">
+                  <span className="font-serif italic text-[24px] leading-tight text-on-surface group-hover:text-coral transition-colors truncate">
                     {session.exerciseName}
                   </span>
-                  <span
-                    className={`px-2.5 py-1 rounded-full font-mono text-mono-md tabular-nums ${
-                      session.formScore >= 85
-                        ? 'bg-success-container text-on-success-container'
-                        : 'bg-primary-container text-on-primary-container'
-                    }`}
-                  >
-                    {session.formScore}
-                  </span>
-                </div>
-                <div className="flex flex-col gap-0.5">
-                  <span className="font-body text-body-md text-on-surface tabular-nums">
-                    {session.repsCompleted} reps • {formatDuration(session.durationSeconds)}
-                  </span>
-                  <span className="font-body text-body-sm text-on-surface-variant">
+                  <span className="font-body text-[12px] text-on-surface-variant mt-0.5">
+                    {session.repsCompleted} reps · {formatDuration(session.durationSeconds)} ·{' '}
                     {new Date(session.completedAt).toLocaleString('en-US', {
                       month: 'short',
                       day: 'numeric',
                       hour: 'numeric',
                       minute: '2-digit',
                     })}
-                    {session.mode === 'demo' ? ' • Demo' : ''}
+                    {session.mode === 'demo' ? ' · Demo' : ''}
                   </span>
+                </div>
+                <div className="flex items-center gap-4 shrink-0">
+                  <span className="font-mono text-[13px] font-semibold text-on-surface tabular-nums">
+                    {session.formScore}
+                  </span>
+                  <MaterialIcon
+                    name="arrow_forward"
+                    className="text-[16px] text-coral transition-transform duration-200 group-hover:translate-x-0.5"
+                  />
                 </div>
               </Link>
             ))}
@@ -317,7 +423,7 @@ export const HomeDashboardPage: React.FC = () => {
         )}
       </section>
 
-      <p className="font-body text-body-sm text-on-surface-variant pt-gutter-sm">
+      <p className="font-body text-[11.5px] text-on-surface-variant/80 pt-1">
         General movement feedback only. Not medical advice.
       </p>
     </AppShell>
