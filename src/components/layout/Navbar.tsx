@@ -51,7 +51,7 @@ export const Navbar: React.FC = () => {
   };
 
   return (
-    <header className="sticky top-0 z-50 pt-3.5 sm:pt-4 px-3 sm:px-6 pointer-events-none">
+    <header className="sticky top-0 z-50 pt-3 sm:pt-4 px-2 sm:px-6 pointer-events-none">
       <div className="max-w-[1040px] mx-auto relative pointer-events-auto">
         {/* Soft warm orange-coral floating backlight aura beneath the dock */}
         <div
@@ -77,7 +77,7 @@ export const Navbar: React.FC = () => {
 
           {/* Main Frosted Glass Dock */}
           <div
-            className={`relative rounded-full flex items-center justify-between gap-2 sm:gap-4 px-2.5 sm:px-3 py-2 backdrop-blur-2xl transition-colors duration-300 ${
+            className={`relative rounded-full flex items-center justify-between gap-1.5 sm:gap-4 px-2 sm:px-3 py-1.5 sm:py-2 backdrop-blur-2xl transition-colors duration-300 ${
               scrolled
                 ? 'bg-white/70 dark:bg-[#17171B]/80'
                 : 'bg-white/48 dark:bg-[#17171B]/62'
@@ -86,7 +86,7 @@ export const Navbar: React.FC = () => {
             {/* Zone 1: Signature Bilingual Brand Lockup */}
             <Link
               to="/"
-              className="group inline-flex items-center px-2 py-1 rounded-full hover:bg-white/50 dark:hover:bg-white/10 transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral shrink-0"
+              className="group inline-flex items-center px-1.5 sm:px-2 py-1 rounded-full hover:bg-white/50 dark:hover:bg-white/10 transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral shrink-0"
             >
               <KaivalyaLogo />
             </Link>
@@ -148,22 +148,22 @@ export const Navbar: React.FC = () => {
             </nav>
 
             {/* Zone 3: Theme Switch + Minimal Action Pill */}
-            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <div className="flex items-center gap-1 sm:gap-2 shrink-0">
               <ThemeSwitch />
               <Link
                 to="/sign-in"
-                className="inline-flex items-center justify-center px-2.5 sm:px-3.5 py-1.5 rounded-full text-[12.5px] sm:text-[13px] font-medium text-on-surface-variant hover:text-on-surface hover:bg-white/50 dark:hover:bg-white/10 transition-colors duration-200 whitespace-nowrap"
+                className="inline-flex items-center justify-center px-2 sm:px-3.5 py-1.5 rounded-full text-[12px] sm:text-[13px] font-medium text-on-surface-variant hover:text-on-surface hover:bg-white/50 dark:hover:bg-white/10 transition-colors duration-200 whitespace-nowrap"
               >
                 Sign in
               </Link>
               <Link
                 to="/dashboard"
-                className="group inline-flex items-center justify-center gap-1 sm:gap-1.5 px-3 sm:px-5 py-1.5 sm:py-2 rounded-full liquid-glass-primary shrink-0 whitespace-nowrap"
+                className="group inline-flex items-center justify-center gap-1 sm:gap-1.5 px-2.5 sm:px-5 py-1.5 sm:py-2 rounded-full liquid-glass-primary shrink-0 whitespace-nowrap"
               >
-                <span className="font-label text-[12.5px] sm:text-[13px] font-semibold">Start</span>
+                <span className="font-label text-[12px] sm:text-[13px] font-semibold">Start</span>
                 <MaterialIcon
                   name="arrow_forward"
-                  className="text-[14px] sm:text-[15px] transition-transform duration-300 group-hover:translate-x-0.5"
+                  className="text-[13px] sm:text-[15px] transition-transform duration-300 group-hover:translate-x-0.5"
                 />
               </Link>
             </div>

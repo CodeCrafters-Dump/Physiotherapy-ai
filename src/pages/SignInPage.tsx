@@ -4,6 +4,7 @@ import { useApp } from '../context/AppContext';
 import { FluidBackdrop } from '../components/layout/FluidBackdrop';
 import { MaterialIcon } from '../components/ui/MaterialIcon';
 import { TurnstileWidget } from '../components/ui/TurnstileWidget';
+import { ThemeSwitch } from '../components/ui/ThemeSwitch';
 import { DominoOtpInput, type DominoOtpPhase } from '../components/ui/DominoOtpInput';
 import {
   PasswordAtelierInput,
@@ -387,25 +388,29 @@ export const SignInPage: React.FC<SignInPageProps> = ({ defaultMode = 'signin' }
         </aside>
 
         {/* Right — Open Minimalist Atelier Form */}
-        <main className="lg:col-span-6 flex flex-col justify-between rounded-[32px] bg-white/42 backdrop-blur-2xl border border-white/80 ring-1 ring-inset ring-white/65 shadow-[0_24px_60px_-24px_rgba(227,77,50,0.16)] p-7 sm:p-11 lg:p-14">
+        <main className="lg:col-span-6 flex flex-col justify-between rounded-[28px] sm:rounded-[32px] bg-white/42 backdrop-blur-2xl border border-white/80 ring-1 ring-inset ring-white/65 shadow-[0_24px_60px_-24px_rgba(227,77,50,0.16)] p-5 sm:p-11 lg:p-14">
           {/* Top navigation row */}
-          <div className="flex items-center justify-between gap-4">
+          <div className="flex items-center justify-between gap-3">
             <Link
               to="/"
               className="lg:hidden font-body text-[12px] font-semibold tracking-[0.26em] uppercase text-on-surface"
             >
               Kaivalya
             </Link>
-            <Link
-              to="/"
-              className="group ml-auto inline-flex items-center gap-1.5 font-label text-[13px] font-medium text-on-surface-variant hover:text-on-surface transition-colors"
-            >
-              <MaterialIcon
-                name="arrow_back"
-                className="text-[15px] transition-transform duration-300 group-hover:-translate-x-0.5"
-              />
-              <span>Back to home</span>
-            </Link>
+            <div className="ml-auto flex items-center gap-3 sm:gap-4">
+              <ThemeSwitch />
+              <Link
+                to="/"
+                className="group inline-flex items-center gap-1.5 font-label text-[13px] font-medium text-on-surface-variant hover:text-on-surface transition-colors"
+              >
+                <MaterialIcon
+                  name="arrow_back"
+                  className="text-[15px] transition-transform duration-300 group-hover:-translate-x-0.5"
+                />
+                <span className="hidden sm:inline">Back to home</span>
+                <span className="sm:hidden">Home</span>
+              </Link>
+            </div>
           </div>
 
           {/* Centered Form Content */}
@@ -505,7 +510,7 @@ export const SignInPage: React.FC<SignInPageProps> = ({ defaultMode = 'signin' }
                   <div
                     role="tablist"
                     aria-label="Email authentication method"
-                    className="grid grid-cols-2 p-1 rounded-full bg-white/50 border border-ink/10"
+                    className="grid grid-cols-2 p-1 rounded-full bg-white/50 dark:bg-white/[0.08] border border-ink/10 dark:border-white/12"
                   >
                     {[
                       { key: 'otp' as const, label: 'Login code' },
@@ -521,7 +526,7 @@ export const SignInPage: React.FC<SignInPageProps> = ({ defaultMode = 'signin' }
                           onClick={() => switchAuthMethod(item.key)}
                           className={`py-2 px-3 rounded-full font-label text-[12.5px] font-semibold transition-all cursor-pointer ${
                             active
-                              ? 'bg-ink text-white shadow-sm'
+                              ? 'bg-ink text-white dark:bg-[#F4F2ED] dark:text-[#141416] shadow-sm'
                               : 'text-on-surface-variant hover:text-on-surface'
                           }`}
                         >
@@ -549,7 +554,7 @@ export const SignInPage: React.FC<SignInPageProps> = ({ defaultMode = 'signin' }
                         onChange={(e) => setName(e.target.value)}
                         placeholder="Your name"
                         autoComplete="name"
-                        className="w-full py-2.5 bg-transparent border-0 border-b border-ink/20 text-[15.5px] font-body text-on-surface placeholder:text-on-surface-variant/45 focus:border-coral focus:outline-none transition-colors"
+                        className="w-full py-2.5 bg-transparent border-0 border-b border-ink/20 dark:border-white/20 text-[15.5px] font-body text-on-surface placeholder:text-on-surface-variant/45 focus:border-coral focus:outline-none transition-colors"
                       />
                     </label>
                   )}
@@ -564,7 +569,7 @@ export const SignInPage: React.FC<SignInPageProps> = ({ defaultMode = 'signin' }
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="you@example.com"
                       autoComplete="email"
-                      className="w-full py-2.5 bg-transparent border-0 border-b border-ink/20 text-[15.5px] font-body text-on-surface placeholder:text-on-surface-variant/45 focus:border-coral focus:outline-none transition-colors"
+                      className="w-full py-2.5 bg-transparent border-0 border-b border-ink/20 dark:border-white/20 text-[15.5px] font-body text-on-surface placeholder:text-on-surface-variant/45 focus:border-coral focus:outline-none transition-colors"
                     />
                   </label>
 
@@ -636,7 +641,7 @@ export const SignInPage: React.FC<SignInPageProps> = ({ defaultMode = 'signin' }
                     onChange={(e) => handleKeepSignedInChange(e.target.checked)}
                     className="peer sr-only"
                   />
-                  <span className="w-[17px] h-[17px] rounded-[5px] border border-ink/25 bg-white/70 peer-checked:bg-gradient-to-br peer-checked:from-[#FF7B39] peer-checked:to-[#D93D5E] peer-checked:border-transparent transition-all flex items-center justify-center shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-coral peer-focus-visible:ring-offset-1">
+                  <span className="w-[17px] h-[17px] rounded-[5px] border border-ink/25 dark:border-white/25 bg-white/70 dark:bg-white/10 peer-checked:bg-gradient-to-br peer-checked:from-[#FF7B39] peer-checked:to-[#D93D5E] peer-checked:border-transparent transition-all flex items-center justify-center shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-coral peer-focus-visible:ring-offset-1">
                     <MaterialIcon
                       name="check"
                       className={`text-[12px] text-white font-bold transition-opacity ${

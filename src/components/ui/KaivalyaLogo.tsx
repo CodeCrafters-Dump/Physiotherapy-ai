@@ -46,15 +46,15 @@ export const KaivalyaLogo: React.FC<KaivalyaLogoProps> = ({
   showHindi = false,
   size = 'sm',
 }) => {
-  const iconSize = size === 'md' ? 'w-8 h-8' : 'w-7 h-7';
+  const iconSize = size === 'md' ? 'w-8 h-8' : 'w-6 h-6 sm:w-7 sm:h-7';
   return (
-    <span className={`inline-flex items-center gap-2 ${className}`}>
+    <span className={`inline-flex items-center gap-1.5 sm:gap-2 ${className}`}>
       <KaivalyaMark
         className={`${iconSize} shrink-0 transition-transform duration-300 group-hover:scale-105`}
       />
       <span className="inline-flex items-baseline gap-1.5 leading-none">
         <span
-          className="text-[19px] sm:text-[21px] leading-none tracking-[0.02em] bg-gradient-to-r from-[#2D211D] via-[#E34D32] to-[#C8375B] dark:from-[#F7EFEA] dark:via-[#FF8E52] dark:to-[#E35D82] bg-clip-text text-transparent transition-opacity duration-300 group-hover:opacity-90 pb-[1px]"
+          className="text-[17px] sm:text-[21px] leading-none tracking-[0.02em] bg-gradient-to-r from-[#2D211D] via-[#E34D32] to-[#C8375B] dark:from-[#F7EFEA] dark:via-[#FF8E52] dark:to-[#E35D82] bg-clip-text text-transparent transition-opacity duration-300 group-hover:opacity-90 pb-[1px]"
           style={{ fontFamily: "'Samarkan', 'Noto Serif Devanagari', serif" }}
         >
           kaivalya
