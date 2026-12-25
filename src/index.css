@@ -1299,7 +1299,7 @@ html.dark .hover\:bg-surface-container-low:hover {
   transform: scaleY(0);
   transform-origin: var(--slat-dir, top) center;
   will-change: transform, opacity;
-  animation: flutedShutterCycle 920ms cubic-bezier(0.65, 0, 0.35, 1) var(--slat-delay, 0ms) both;
+  animation: flutedShutterCycle 1340ms cubic-bezier(0.22, 1, 0.36, 1) var(--slat-delay, 0ms) both;
 }
 
 .fluted-shutter-slat::before {
@@ -1389,7 +1389,7 @@ html.dark .hover\:bg-surface-container-low:hover {
   padding: 0 1.5rem;
   text-align: center;
   pointer-events: none;
-  animation: flutedCaptionFadeOut 960ms ease both;
+  animation: flutedCaptionFadeOut 1380ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 /* Soft center spotlight scrim so text stays 100% legible over the faded slat lines */
@@ -1413,7 +1413,7 @@ html.dark .hover\:bg-surface-container-low:hover {
   font-family: 'Noto Serif Devanagari', serif;
   font-size: clamp(0.95rem, 2vw, 1.2rem);
   letter-spacing: 0.28em;
-  animation: flutedMarkBreath 460ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both;
+  animation: flutedMarkBreath 680ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
 }
 
 .fluted-shutter-phrase {
@@ -1442,7 +1442,7 @@ html.dark .hover\:bg-surface-container-low:hover {
   width: clamp(86px, 16vw, 156px);
   margin-top: 0.3rem;
   transform-origin: center;
-  animation: flutedRuleSweep 620ms cubic-bezier(0.22, 1, 0.36, 1) 180ms both;
+  animation: flutedRuleSweep 880ms cubic-bezier(0.22, 1, 0.36, 1) 260ms both;
 }
 
 .fluted-shutter--to-dark .fluted-shutter-mark {
@@ -1479,17 +1479,17 @@ html.dark .hover\:bg-surface-container-low:hover {
   );
 }
 
-/* Crisp, fast, unmistakably visible per-phrase word choreography */
+/* Velvety, smooth, clearly visible per-phrase word choreography */
 
-/* 1. "Welcome the warmth." — snappy sky drop with spring bounce */
+/* 1. "Welcome the warmth." — smooth sky drop settling gently */
 .fluted-motion--sunrise .fluted-word {
-  animation: whisperSunriseDrop 480ms cubic-bezier(0.34, 1.45, 0.64, 1) var(--word-delay, 120ms) both;
+  animation: whisperSunriseDrop 680ms cubic-bezier(0.22, 1, 0.36, 1) var(--word-delay, 180ms) both;
 }
 
 @keyframes whisperSunriseDrop {
   0% {
     opacity: 0;
-    transform: translate3d(0, -64px, 0) scale(1.12);
+    transform: translate3d(0, -54px, 0) scale(1.06);
   }
   100% {
     opacity: 1;
@@ -1497,16 +1497,16 @@ html.dark .hover\:bg-surface-container-low:hover {
   }
 }
 
-/* 2. "Return to clarity." — sharp magnetic zoom-snap into focus */
+/* 2. "Return to clarity." — silky zoom-glide into razor focus */
 .fluted-motion--focus .fluted-word {
-  animation: whisperFocusLock 440ms cubic-bezier(0.22, 1, 0.36, 1) var(--word-delay, 120ms) both;
+  animation: whisperFocusLock 680ms cubic-bezier(0.22, 1, 0.36, 1) var(--word-delay, 180ms) both;
 }
 
 @keyframes whisperFocusLock {
   0% {
     opacity: 0;
-    transform: scale(1.38);
-    letter-spacing: 0.16em;
+    transform: scale(1.26);
+    letter-spacing: 0.14em;
   }
   100% {
     opacity: 1;
@@ -1515,15 +1515,15 @@ html.dark .hover\:bg-surface-container-low:hover {
   }
 }
 
-/* 3. "Breathe into light." — crisp buoyant lift with slight spring overshoot */
+/* 3. "Breathe into light." — smooth buoyant lift */
 .fluted-motion--rise .fluted-word {
-  animation: whisperRiseBloom 480ms cubic-bezier(0.34, 1.42, 0.64, 1) var(--word-delay, 120ms) both;
+  animation: whisperRiseBloom 700ms cubic-bezier(0.22, 1, 0.36, 1) var(--word-delay, 180ms) both;
 }
 
 @keyframes whisperRiseBloom {
   0% {
     opacity: 0;
-    transform: translate3d(0, 56px, 0) scale(0.9);
+    transform: translate3d(0, 46px, 0) scale(0.94);
   }
   100% {
     opacity: 1;
@@ -1531,15 +1531,15 @@ html.dark .hover\:bg-surface-container-low:hover {
   }
 }
 
-/* 4. "Rest in stillness." — crisp vertical drop settling calmly */
+/* 4. "Rest in stillness." — serene vertical glide */
 .fluted-motion--settle .fluted-word {
-  animation: whisperSettleCalm 460ms cubic-bezier(0.22, 1, 0.36, 1) var(--word-delay, 120ms) both;
+  animation: whisperSettleCalm 700ms cubic-bezier(0.22, 1, 0.36, 1) var(--word-delay, 180ms) both;
 }
 
 @keyframes whisperSettleCalm {
   0% {
     opacity: 0;
-    transform: translate3d(0, -44px, 0);
+    transform: translate3d(0, -36px, 0);
   }
   100% {
     opacity: 1;
@@ -1547,32 +1547,32 @@ html.dark .hover\:bg-surface-container-low:hover {
   }
 }
 
-/* 5. "Quiet the glare." — sleek 3D tilt-in flip */
+/* 5. "Quiet the glare." — silky 3D tilt-in flip */
 .fluted-motion--curtain .fluted-word {
-  animation: whisperCurtainDim 460ms cubic-bezier(0.22, 1, 0.36, 1) var(--word-delay, 120ms) both;
+  animation: whisperCurtainDim 680ms cubic-bezier(0.22, 1, 0.36, 1) var(--word-delay, 180ms) both;
   transform-origin: center bottom;
 }
 
 @keyframes whisperCurtainDim {
   0% {
     opacity: 0;
-    transform: perspective(420px) rotateX(-78deg) translate3d(0, 18px, 0);
+    transform: perspective(500px) rotateX(-68deg) translate3d(0, 14px, 0);
   }
   100% {
     opacity: 1;
-    transform: perspective(420px) rotateX(0deg) translate3d(0, 0, 0);
+    transform: perspective(500px) rotateX(0deg) translate3d(0, 0, 0);
   }
 }
 
-/* 6. "Move in the quiet." — crisp horizontal slide snap */
+/* 6. "Move in the quiet." — smooth horizontal drift */
 .fluted-motion--glide .fluted-word {
-  animation: whisperGlideDrift 450ms cubic-bezier(0.34, 1.32, 0.64, 1) var(--word-delay, 120ms) both;
+  animation: whisperGlideDrift 680ms cubic-bezier(0.22, 1, 0.36, 1) var(--word-delay, 180ms) both;
 }
 
 @keyframes whisperGlideDrift {
   0% {
     opacity: 0;
-    transform: translate3d(-52px, 0, 0);
+    transform: translate3d(-44px, 0, 0);
   }
   100% {
     opacity: 1;
