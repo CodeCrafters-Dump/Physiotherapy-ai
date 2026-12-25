@@ -54,7 +54,7 @@ export const KaivalyaLogo: React.FC<KaivalyaLogoProps> = ({
       />
       <span className="inline-flex items-baseline gap-1.5 leading-none">
         <span
-          className="text-[19px] sm:text-[21px] leading-none tracking-[0.02em] bg-gradient-to-r from-[#2D211D] via-[#E34D32] to-[#C8375B] bg-clip-text text-transparent transition-opacity duration-300 group-hover:opacity-90 pb-[1px]"
+          className="text-[19px] sm:text-[21px] leading-none tracking-[0.02em] bg-gradient-to-r from-[#2D211D] via-[#E34D32] to-[#C8375B] dark:from-[#F7EFEA] dark:via-[#FF8E52] dark:to-[#E35D82] bg-clip-text text-transparent transition-opacity duration-300 group-hover:opacity-90 pb-[1px]"
           style={{ fontFamily: "'Samarkan', 'Noto Serif Devanagari', serif" }}
         >
           kaivalya

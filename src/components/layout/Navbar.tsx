@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { MaterialIcon } from '../ui/MaterialIcon';
 import { KaivalyaLogo } from '../ui/KaivalyaLogo';
+import { ThemeSwitch } from '../ui/ThemeSwitch';
 
 interface NavItem {
   label: string;
@@ -77,13 +78,15 @@ export const Navbar: React.FC = () => {
           {/* Main Frosted Glass Dock */}
           <div
             className={`relative rounded-full flex items-center justify-between gap-2 sm:gap-4 px-2.5 sm:px-3 py-2 backdrop-blur-2xl transition-colors duration-300 ${
-              scrolled ? 'bg-white/70' : 'bg-white/48'
+              scrolled
+                ? 'bg-white/70 dark:bg-[#17171B]/80'
+                : 'bg-white/48 dark:bg-[#17171B]/62'
             }`}
           >
             {/* Zone 1: Signature Bilingual Brand Lockup */}
             <Link
               to="/"
-              className="group inline-flex items-center px-2 py-1 rounded-full hover:bg-white/50 transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral shrink-0"
+              className="group inline-flex items-center px-2 py-1 rounded-full hover:bg-white/50 dark:hover:bg-white/10 transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral shrink-0"
             >
               <KaivalyaLogo />
             </Link>
@@ -91,7 +94,7 @@ export const Navbar: React.FC = () => {
             {/* Zone 2: Magnetic Sliding Pill Nav Track */}
             <nav
               aria-label="Primary navigation"
-              className="hidden md:flex items-center rounded-full bg-white/35 border border-white/65 p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.75)]"
+              className="hidden md:flex items-center rounded-full bg-white/35 dark:bg-white/[0.06] border border-white/65 dark:border-white/12 p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.75)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
             >
               <div
                 ref={trackRef}
@@ -101,7 +104,7 @@ export const Navbar: React.FC = () => {
                 {/* Sliding frosted orange-tinted highlight pill */}
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute top-0 bottom-0 rounded-full bg-gradient-to-r from-white/95 via-[#FFF2EA]/95 to-white/95 border border-[#FF9A62]/45 shadow-[0_4px_14px_-4px_rgba(227,77,50,0.34),inset_0_1px_0_#FFFFFF] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                  className="pointer-events-none absolute top-0 bottom-0 rounded-full bg-gradient-to-r from-white/95 via-[#FFF2EA]/95 to-white/95 dark:from-white/15 dark:via-[#E34D32]/28 dark:to-white/15 border border-[#FF9A62]/45 dark:border-[#FF8E52]/40 shadow-[0_4px_14px_-4px_rgba(227,77,50,0.34),inset_0_1px_0_#FFFFFF] dark:shadow-[0_4px_14px_-4px_rgba(227,77,50,0.45),inset_0_1px_0_rgba(255,255,255,0.12)] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
                   style={{
                     transform: `translate3d(${pillStyle.left}px, 0, 0)`,
                     width: `${pillStyle.width}px`,
@@ -144,11 +147,12 @@ export const Navbar: React.FC = () => {
               </div>
             </nav>
 
-            {/* Zone 3: Minimal Action Pill (Sign in always visible on phones) */}
-            <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+            {/* Zone 3: Theme Switch + Minimal Action Pill */}
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+              <ThemeSwitch />
               <Link
                 to="/sign-in"
-                className="inline-flex items-center justify-center px-2.5 sm:px-3.5 py-1.5 rounded-full text-[12.5px] sm:text-[13px] font-medium text-on-surface-variant hover:text-on-surface hover:bg-white/50 transition-colors duration-200 whitespace-nowrap"
+                className="inline-flex items-center justify-center px-2.5 sm:px-3.5 py-1.5 rounded-full text-[12.5px] sm:text-[13px] font-medium text-on-surface-variant hover:text-on-surface hover:bg-white/50 dark:hover:bg-white/10 transition-colors duration-200 whitespace-nowrap"
               >
                 Sign in
               </Link>

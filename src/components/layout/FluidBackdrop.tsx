@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import { useTheme } from '../../context/ThemeContext';
 
 interface FluidBackdropProps {
   variant?: 'light' | 'dark';
@@ -92,8 +93,10 @@ const DARK_LOWER_STOPS: Array<[number, [number, number, number]]> = [
   [1.0, [68, 32, 54]],
 ];
 
-export const FluidBackdrop: React.FC<FluidBackdropProps> = ({ variant = 'light' }) => {
-  const isDark = variant === 'dark';
+export const FluidBackdrop: React.FC<FluidBackdropProps> = ({ variant }) => {
+  const { theme } = useTheme();
+  const resolvedVariant = variant === 'dark' ? 'dark' : theme;
+  const isDark = resolvedVariant === 'dark';
 
   const slats = useMemo<SlatConfig[]>(() => {
     const startPct = 2;
@@ -240,7 +243,7 @@ export const FluidBackdrop: React.FC<FluidBackdropProps> = ({ variant = 'light' 
 
       {/* Layer 5: Fine tactile glass grain texture (desktop only — SVG feTurbulence hurts phone FPS) */}
       <svg className="hidden md:block absolute inset-0 w-full h-full opacity-[0.055] mix-blend-multiply dark:mix-blend-overlay">
-        <filter id={`frosted-grain-${variant}`}>
+        <filter id={`frosted-grain-${resolvedVariant}`}>
           <feTurbulence
             type="fractalNoise"
             baseFrequency="0.82"
@@ -249,7 +252,7 @@ export const FluidBackdrop: React.FC<FluidBackdropProps> = ({ variant = 'light' 
           />
           <feColorMatrix type="saturate" values="0" />
         </filter>
-        <rect width="100%" height="100%" filter={`url(#frosted-grain-${variant})`} />
+        <rect width="100%" height="100%" filter={`url(#frosted-grain-${resolvedVariant})`} />
       </svg>
     </div>
   );
