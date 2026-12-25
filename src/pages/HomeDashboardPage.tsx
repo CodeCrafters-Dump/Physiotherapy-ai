@@ -178,11 +178,6 @@ export const HomeDashboardPage: React.FC = () => {
 
         {/* Right: Living Chromatic Tinted Daily Rhythm Card */}
         <article className="lg:col-span-4 kaivalya-tinted-card relative overflow-hidden rounded-[28px] backdrop-blur-2xl p-6 sm:p-7 flex flex-col justify-between gap-6">
-          {/* Subtle top signature sunset-coral hairline */}
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute top-0 left-7 right-7 h-[2px] rounded-b-full bg-gradient-to-r from-[#FF9A5A] via-[#E34D32] to-[#C8375B] opacity-85"
-          />
           {/* Soft warm corner radial illumination */}
           <span
             aria-hidden="true"
@@ -242,10 +237,6 @@ export const HomeDashboardPage: React.FC = () => {
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch apple-enter apple-delay-2">
         {/* Weekly Activity */}
         <article className="lg:col-span-7 kaivalya-tinted-card kaivalya-tinted-card--alt relative overflow-hidden rounded-[28px] backdrop-blur-2xl p-6 sm:p-7 flex flex-col justify-between gap-6">
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute top-0 left-7 w-20 h-[2px] rounded-b-full bg-gradient-to-r from-[#FF9A5A] to-[#E34D32] opacity-80"
-          />
           <div className="flex items-baseline justify-between gap-4">
             <div>
               <h2 className="font-serif italic text-[30px] leading-tight text-on-surface">
@@ -295,10 +286,6 @@ export const HomeDashboardPage: React.FC = () => {
 
         {/* Form Trend */}
         <article className="lg:col-span-5 kaivalya-tinted-card kaivalya-tinted-card--deep relative overflow-hidden rounded-[28px] backdrop-blur-2xl p-6 sm:p-7 flex flex-col justify-between gap-5">
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute top-0 left-7 w-20 h-[2px] rounded-b-full bg-gradient-to-r from-[#E34D32] to-[#C8375B] opacity-80"
-          />
           <div className="flex items-baseline justify-between gap-4">
             <div>
               <h2 className="font-serif italic text-[30px] leading-tight text-on-surface">

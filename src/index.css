@@ -1676,8 +1676,24 @@ html.dark .hover\:bg-surface-container-low:hover {
   animation: sidebarFluidShift 12s ease-in-out infinite;
 }
 
+@property --card-beam-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes cardBeamOrbit {
+  0% {
+    --card-beam-angle: 0deg;
+  }
+  100% {
+    --card-beam-angle: 360deg;
+  }
+}
+
 /* Living Chromatic Tinted Dashboard Cards — shifts gently with the sunset backdrop */
 .kaivalya-tinted-card {
+  position: relative;
   background: linear-gradient(
     145deg,
     rgba(255, 224, 200, 0.84) 0%,
@@ -1693,12 +1709,52 @@ html.dark .hover\:bg-surface-container-low:hover {
     inset 0 1px 0 rgba(255, 255, 255, 0.85);
 }
 
+/* Slowly orbiting luminous perimeter line hugging every rounded card border */
+.kaivalya-tinted-card::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1.5px;
+  pointer-events: none;
+  z-index: 2;
+  background: conic-gradient(
+    from var(--card-beam-angle),
+    transparent 0deg,
+    transparent 230deg,
+    rgba(255, 154, 90, 0.28) 265deg,
+    rgba(227, 77, 50, 0.88) 300deg,
+    rgba(255, 214, 156, 0.95) 318deg,
+    rgba(200, 55, 91, 0.7) 334deg,
+    transparent 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  animation: cardBeamOrbit 9.5s linear infinite;
+}
+
 .kaivalya-tinted-card--alt {
   animation-delay: -5s;
 }
 
+.kaivalya-tinted-card--alt::before {
+  animation-delay: -3.2s;
+  animation-duration: 11s;
+}
+
 .kaivalya-tinted-card--deep {
   animation-delay: -9s;
+}
+
+.kaivalya-tinted-card--deep::before {
+  animation-delay: -6.4s;
+  animation-duration: 12.5s;
 }
 
 html.dark .kaivalya-tinted-card {
@@ -1710,14 +1766,28 @@ html.dark .kaivalya-tinted-card {
     rgba(24, 22, 30, 0.92) 100%
   );
   background-size: 220% 220%;
-  border: 1px solid rgba(255, 168, 128, 0.16);
+  border: 1px solid rgba(255, 168, 128, 0.14);
   box-shadow:
     0 24px 56px -22px rgba(0, 0, 0, 0.7),
-    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+html.dark .kaivalya-tinted-card::before {
+  background: conic-gradient(
+    from var(--card-beam-angle),
+    transparent 0deg,
+    transparent 235deg,
+    rgba(168, 188, 255, 0.25) 268deg,
+    rgba(255, 148, 92, 0.88) 304deg,
+    rgba(255, 232, 200, 0.95) 320deg,
+    rgba(220, 92, 134, 0.68) 338deg,
+    transparent 360deg
+  );
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .kaivalya-tinted-card {
+  .kaivalya-tinted-card,
+  .kaivalya-tinted-card::before {
     animation: none !important;
   }
 }
