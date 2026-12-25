@@ -89,7 +89,11 @@ export async function sendEmailOtp(
   return data;
 }
 
-export async function verifyEmailOtp(email: string, token: string) {
+export async function verifyEmailOtp(
+  email: string,
+  token: string,
+  type: 'email' | 'signup' = 'email',
+) {
   if (!supabase) {
     throw new Error('Supabase is not configured. Check your .env file.');
   }
@@ -101,7 +105,7 @@ export async function verifyEmailOtp(email: string, token: string) {
   const { data, error } = await supabase.auth.verifyOtp({
     email: normalizedEmail,
     token: cleanedToken,
-    type: 'email',
+    type,
   });
   if (error) throw error;
   return data;

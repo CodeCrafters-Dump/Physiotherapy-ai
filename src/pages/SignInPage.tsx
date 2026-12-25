@@ -62,6 +62,7 @@ export const SignInPage: React.FC<SignInPageProps> = ({ defaultMode = 'signin' }
     defaultMode === 'signup' ? 'password' : 'otp',
   );
   const [otpStep, setOtpStep] = useState<'email' | 'code'>('email');
+  const [otpType, setOtpType] = useState<'email' | 'signup'>('email');
   const [name, setName] = useState(settings.displayName === 'Guest Mover' ? '' : settings.displayName);
   const [email, setEmail] = useState(settings.email);
   const [password, setPassword] = useState('');
@@ -80,7 +81,7 @@ export const SignInPage: React.FC<SignInPageProps> = ({ defaultMode = 'signin' }
 
   const isSignUp = mode === 'signup';
   const effectiveMethod: 'otp' | 'password' = isSignUp ? 'password' : authMethod;
-  const isOtpCodeStep = effectiveMethod === 'otp' && otpStep === 'code';
+  const isOtpCodeStep = otpStep === 'code';
   const otpCode = otpValue;
   const requiresCaptcha = Boolean(TURNSTILE_SITE_KEY && isSupabaseConfigured);
 
@@ -168,6 +169,7 @@ export const SignInPage: React.FC<SignInPageProps> = ({ defaultMode = 'signin' }
             }
           : {}),
       });
+      setOtpType('email');
       setOtpStep('code');
       setOtpValue('');
       setOtpPhase('idle');
@@ -207,7 +209,7 @@ export const SignInPage: React.FC<SignInPageProps> = ({ defaultMode = 'signin' }
     setLastErrorCode(null);
     setKeepSignedInPreference(keepSignedIn);
     try {
-      await verifyEmailOtp(email.trim().toLowerCase(), code);
+      await verifyEmailOtp(email.trim().toLowerCase(), code, otpType);
       setOtpPhase('success');
       window.setTimeout(() => {
         navigate('/dashboard');
@@ -271,13 +273,20 @@ export const SignInPage: React.FC<SignInPageProps> = ({ defaultMode = 'signin' }
           settings.defaultTargetReps || 12,
           captchaToken ?? undefined,
         );
-        setPwPhase('success');
         if (data.session) {
+          setPwPhase('success');
           window.setTimeout(() => {
             navigate('/dashboard');
           }, 900);
         } else {
-          setStatusMsg('Check your email to confirm your account, then sign in.');
+          setPwPhase('idle');
+          setOtpType('signup');
+          setOtpStep('code');
+          setOtpValue('');
+          setOtpPhase('idle');
+          setLastErrorCode(null);
+          setCooldown(RESEND_COOLDOWN_SECONDS);
+          setStatusMsg('We sent a 6-digit verification code to your email. Enter it below to finish creating your account.');
         }
       } else {
         await signInWithEmail(normalizedEmail, password, captchaToken ?? undefined);
@@ -303,12 +312,12 @@ export const SignInPage: React.FC<SignInPageProps> = ({ defaultMode = 'signin' }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (effectiveMethod === 'password') {
-      await handlePasswordSubmit();
-    } else if (otpStep === 'email') {
-      await requestOtp();
-    } else {
+    if (otpStep === 'code') {
       await handleVerifyOtp();
+    } else if (effectiveMethod === 'password') {
+      await handlePasswordSubmit();
+    } else {
+      await requestOtp();
     }
   };
 
