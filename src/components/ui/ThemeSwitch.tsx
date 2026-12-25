@@ -258,7 +258,7 @@ export const ThemeSwitch: React.FC = () => {
     <button
       type="button"
       role="switch"
-      aria-checked={!isDark}
+      aria-checked={isDark}
       aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
       title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
       onClick={toggleTheme}
@@ -268,10 +268,10 @@ export const ThemeSwitch: React.FC = () => {
           : 'bg-[#E5E1D8]/85 border border-black/10 shadow-[inset_0_2px_5px_rgba(20,18,16,0.14),0_1px_0_rgba(255,255,255,0.8)]'
       }`}
     >
-      {/* Sliding Squircle Thumb */}
+      {/* Sliding Squircle Thumb (Left = Light, Right = Dark) */}
       <span
         className={`relative block w-[26px] h-[26px] sm:w-[27px] sm:h-[27px] rounded-[9px] transition-transform duration-500 ease-[cubic-bezier(0.34,1.28,0.64,1)] ${
-          isDark ? 'translate-x-0' : 'translate-x-[27px] sm:translate-x-[28px]'
+          isDark ? 'translate-x-[27px] sm:translate-x-[28px]' : 'translate-x-0'
         }`}
       >
         {/* Outer soft optical glow bloom matching the traveling beam */}
