@@ -5,6 +5,122 @@ import { MaterialIcon } from '../ui/MaterialIcon';
 const PHRASE = 'Move with stillness.';
 const SOFT_GLYPHS = 'abcdefghijklmnopqrstuvwxyz';
 
+const CREDIT_TEXT = 'built by CodeCrafters';
+const CREDIT_SCRAMBLE = 'abcdefghijklmnopqrstuvwxyz·';
+
+const BuiltByCodeCrafters: React.FC<{ active: boolean }> = ({ active }) => {
+  const [settledCount, setSettledCount] = useState(0);
+  const [displayChars, setDisplayChars] = useState<string[]>(() => CREDIT_TEXT.split(''));
+  const [cycle, setCycle] = useState(0);
+
+  useEffect(() => {
+    if (!active) return;
+
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) {
+      setSettledCount(CREDIT_TEXT.length);
+      setDisplayChars(CREDIT_TEXT.split(''));
+      return;
+    }
+
+    let step = 0;
+    const stepsPerChar = 3;
+    const totalSteps = CREDIT_TEXT.length * stepsPerChar;
+    let holdTimer: number | undefined;
+
+    const interval = window.setInterval(() => {
+      step += 1;
+      const locked = Math.min(CREDIT_TEXT.length, Math.floor(step / stepsPerChar));
+      setSettledCount(locked);
+
+      const next = CREDIT_TEXT.split('').map((ch, idx) => {
+        if (ch === ' ') return ' ';
+        if (idx < locked) return ch;
+        if (idx <= locked + 1) {
+          return CREDIT_SCRAMBLE[Math.floor(Math.random() * CREDIT_SCRAMBLE.length)];
+        }
+        return '';
+      });
+
+      setDisplayChars(next);
+
+      if (step >= totalSteps) {
+        window.clearInterval(interval);
+        setDisplayChars(CREDIT_TEXT.split(''));
+        setSettledCount(CREDIT_TEXT.length);
+        holdTimer = window.setTimeout(() => {
+          setCycle((c) => c + 1);
+        }, 3400);
+      }
+    }, 52);
+
+    return () => {
+      window.clearInterval(interval);
+      if (holdTimer) window.clearTimeout(holdTimer);
+    };
+  }, [active, cycle]);
+
+  const progressPct = (settledCount / CREDIT_TEXT.length) * 100;
+
+  return (
+    <div
+      className="inline-flex flex-col items-start gap-1 select-none"
+      aria-label="< built by CodeCrafters >"
+    >
+      <div className="inline-flex items-baseline gap-1.5 leading-none">
+        <span
+          aria-hidden="true"
+          className="font-mono text-[13px] font-medium text-coral/85"
+        >
+          &lt;
+        </span>
+        <span className="font-serif italic text-[17px] tracking-[-0.01em] min-h-[1.15em] inline-flex items-baseline">
+          {displayChars.map((ch, idx) => {
+            if (!ch) return null;
+            const isLocked = idx < settledCount;
+            const isLeading = idx === settledCount && ch !== ' ';
+
+            return (
+              <span
+                key={`${cycle}-${idx}`}
+                className={`inline-block transition-all duration-300 ${
+                  ch === ' ' ? 'w-[0.26em]' : ''
+                } ${
+                  isLocked
+                    ? 'coming-soon-text opacity-100 translate-y-0 blur-0'
+                    : isLeading
+                      ? 'text-coral opacity-90 -translate-y-0.5'
+                      : 'text-on-surface/35 opacity-60 blur-[0.6px]'
+                }`}
+              >
+                {ch}
+              </span>
+            );
+          })}
+          <span
+            aria-hidden="true"
+            className={`inline-block w-[1.5px] h-[0.75em] ml-1 rounded-full bg-gradient-to-b from-[#FF8E52] to-[#C8375B] transition-opacity duration-300 ${
+              settledCount === CREDIT_TEXT.length ? 'animate-pulse opacity-80' : 'opacity-100'
+            }`}
+          />
+        </span>
+        <span
+          aria-hidden="true"
+          className="font-mono text-[13px] font-medium text-coral/85"
+        >
+          &gt;
+        </span>
+      </div>
+      <div className="w-full h-px bg-ink/10 overflow-hidden relative">
+        <div
+          className="absolute inset-y-0 left-0 bg-gradient-to-r from-[#FF8E52] via-[#E34D32] to-[#C8375B] transition-all duration-200 ease-out"
+          style={{ width: `${progressPct}%` }}
+        />
+      </div>
+    </div>
+  );
+};
+
 export const EditorialFooter: React.FC = () => {
   const sectionRef = useRef<HTMLElement>(null);
   const [inView, setInView] = useState(false);
@@ -244,11 +360,14 @@ export const EditorialFooter: React.FC = () => {
         </div>
 
         {/* Bottom Hairline Meta Row */}
-        <div className="pt-6 border-t border-ink/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="pt-6 border-t border-ink/10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <p className="font-body text-[12px] text-on-surface-variant">
             General movement feedback only. Not medical advice.
           </p>
-          <p className="font-body text-[12px] text-on-surface-variant">
+          <div className="flex items-center lg:justify-center">
+            <BuiltByCodeCrafters active={inView} />
+          </div>
+          <p className="font-body text-[12px] text-on-surface-variant lg:text-right">
             © 2026 Kaivalya Movement Technologies.
           </p>
         </div>
