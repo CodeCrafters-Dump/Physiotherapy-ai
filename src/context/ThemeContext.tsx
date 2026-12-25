@@ -120,14 +120,14 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         const slat = document.createElement('div');
         slat.className = 'fluted-shutter-slat';
         const dist = Math.abs(i - originIdx);
-        // Slower, luxurious alternating cascade radiating from the toggle column
-        const delayMs = dist * 34;
+        // Fast, crisp alternating cascade radiating from the toggle column
+        const delayMs = dist * 16;
         slat.style.setProperty('--slat-delay', `${delayMs}ms`);
         slat.style.setProperty('--slat-dir', i % 2 === 0 ? 'top' : 'bottom');
         overlay.appendChild(slat);
       }
 
-      // Centered poetic editorial whisper with bespoke per-phrase kinetic word choreography
+      // Centered poetic editorial whisper with snappy, unmistakable per-word choreography
       const phrases = next === 'dark' ? DARK_WHISPERS : LIGHT_WHISPERS;
       const spec = phrases[whisperIdxRef.current % phrases.length];
       whisperIdxRef.current += 1;
@@ -146,7 +146,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       spec.text.split(' ').forEach((word, idx) => {
         const span = document.createElement('span');
         span.className = 'fluted-word';
-        span.style.setProperty('--word-delay', `${200 + idx * 115}ms`);
+        span.style.setProperty('--word-delay', `${120 + idx * 75}ms`);
         span.textContent = word;
         phrase.appendChild(span);
       });
@@ -161,16 +161,16 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
       document.body.appendChild(overlay);
 
-      // Swap theme seamlessly at the exact midpoint while all glass slats cover the viewport
+      // Swap theme seamlessly at the exact midpoint while slats cover the viewport
       transitionTimerRef.current = window.setTimeout(() => {
         applyThemeToDom(next);
         setThemeState(next);
-      }, 820);
+      }, 420);
 
-      // Remove overlay cleanly after the final slat finishes retracting
+      // Remove overlay cleanly right as the final slat retracts
       cleanupTimerRef.current = window.setTimeout(() => {
         overlay.remove();
-      }, 2120);
+      }, 1180);
     },
     [theme, applyThemeToDom],
   );
