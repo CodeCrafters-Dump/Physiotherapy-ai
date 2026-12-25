@@ -17,16 +17,21 @@ interface ThemeContextValue {
 const STORAGE_KEY = 'kaivalya-theme';
 const SLAT_COUNT = 14;
 
-const DARK_WHISPERS = [
-  'Rest in stillness.',
-  'Quiet the glare.',
-  'Move in the quiet.',
+interface WhisperSpec {
+  text: string;
+  motion: 'settle' | 'curtain' | 'glide' | 'sunrise' | 'focus' | 'rise';
+}
+
+const DARK_WHISPERS: WhisperSpec[] = [
+  { text: 'Rest in stillness.', motion: 'settle' },
+  { text: 'Quiet the glare.', motion: 'curtain' },
+  { text: 'Move in the quiet.', motion: 'glide' },
 ];
 
-const LIGHT_WHISPERS = [
-  'Welcome the warmth.',
-  'Return to clarity.',
-  'Breathe into light.',
+const LIGHT_WHISPERS: WhisperSpec[] = [
+  { text: 'Welcome the warmth.', motion: 'sunrise' },
+  { text: 'Return to clarity.', motion: 'focus' },
+  { text: 'Breathe into light.', motion: 'rise' },
 ];
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
@@ -122,13 +127,13 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         overlay.appendChild(slat);
       }
 
-      // Centered poetic editorial whisper revealed softly while the fluted glass veils the screen
+      // Centered poetic editorial whisper with bespoke per-phrase kinetic word choreography
       const phrases = next === 'dark' ? DARK_WHISPERS : LIGHT_WHISPERS;
-      const line = phrases[whisperIdxRef.current % phrases.length];
+      const spec = phrases[whisperIdxRef.current % phrases.length];
       whisperIdxRef.current += 1;
 
       const caption = document.createElement('div');
-      caption.className = 'fluted-shutter-caption';
+      caption.className = `fluted-shutter-caption fluted-motion--${spec.motion}`;
 
       const mark = document.createElement('span');
       mark.className = 'fluted-shutter-mark';
@@ -136,7 +141,15 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
       const phrase = document.createElement('p');
       phrase.className = 'fluted-shutter-phrase';
-      phrase.textContent = line;
+      phrase.setAttribute('aria-label', spec.text);
+
+      spec.text.split(' ').forEach((word, idx) => {
+        const span = document.createElement('span');
+        span.className = 'fluted-word';
+        span.style.setProperty('--word-delay', `${200 + idx * 115}ms`);
+        span.textContent = word;
+        phrase.appendChild(span);
+      });
 
       const rule = document.createElement('span');
       rule.className = 'fluted-shutter-rule';
@@ -152,12 +165,12 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       transitionTimerRef.current = window.setTimeout(() => {
         applyThemeToDom(next);
         setThemeState(next);
-      }, 780);
+      }, 820);
 
       // Remove overlay cleanly after the final slat finishes retracting
       cleanupTimerRef.current = window.setTimeout(() => {
         overlay.remove();
-      }, 1980);
+      }, 2120);
     },
     [theme, applyThemeToDom],
   );
