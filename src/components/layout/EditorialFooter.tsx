@@ -97,12 +97,6 @@ const BuiltByCodeCrafters: React.FC<{ active: boolean }> = ({ active }) => {
               </span>
             );
           })}
-          <span
-            aria-hidden="true"
-            className={`inline-block w-[1.5px] h-[0.75em] ml-1 rounded-full bg-gradient-to-b from-[#FF8E52] to-[#C8375B] transition-opacity duration-300 ${
-              settledCount === CREDIT_TEXT.length ? 'animate-pulse opacity-80' : 'opacity-100'
-            }`}
-          />
         </span>
         <span
           aria-hidden="true"

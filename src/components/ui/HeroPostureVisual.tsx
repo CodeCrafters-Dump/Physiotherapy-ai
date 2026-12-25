@@ -83,14 +83,6 @@ export const HeroPostureVisual: React.FC = () => {
               </span>
             );
           })}
-
-          {/* Sleek slender vertical coral caret */}
-          <span
-            aria-hidden="true"
-            className={`inline-block w-[2px] h-[0.78em] ml-1.5 rounded-full bg-gradient-to-b from-[#FF8E52] to-[#C8375B] transition-opacity duration-300 ${
-              settledCount === TARGET.length ? 'animate-pulse opacity-80' : 'opacity-100'
-            }`}
-          />
         </div>
 
         {/* Hairline sunset-coral progress line synced to the letter decode */}
