@@ -70,11 +70,11 @@ const BuiltByCodeCrafters: React.FC<{ active: boolean }> = ({ active }) => {
       <div className="inline-flex items-baseline gap-1.5 leading-none">
         <span
           aria-hidden="true"
-          className="font-mono text-[13px] font-medium text-coral/85"
+          className="font-mono text-[15px] font-medium text-coral/85"
         >
           &lt;
         </span>
-        <span className="font-serif italic text-[17px] tracking-[-0.01em] min-h-[1.15em] inline-flex items-baseline">
+        <span className="font-serif italic text-[20px] tracking-[-0.01em] min-h-[1.15em] inline-flex items-baseline">
           {displayChars.map((ch, idx) => {
             if (!ch) return null;
             const isLocked = idx < settledCount;
@@ -100,7 +100,7 @@ const BuiltByCodeCrafters: React.FC<{ active: boolean }> = ({ active }) => {
         </span>
         <span
           aria-hidden="true"
-          className="font-mono text-[13px] font-medium text-coral/85"
+          className="font-mono text-[15px] font-medium text-coral/85"
         >
           &gt;
         </span>
