@@ -1,19 +1,32 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
 import { FluidBackdrop } from '../components/layout/FluidBackdrop';
 import { MaterialIcon } from '../components/ui/MaterialIcon';
+import { TurnstileWidget } from '../components/ui/TurnstileWidget';
+import { DominoOtpInput, type DominoOtpPhase } from '../components/ui/DominoOtpInput';
 import {
   getKeepSignedInPreference,
   isSupabaseConfigured,
   setKeepSignedInPreference,
 } from '../services/supabase/client';
-import { signInWithEmail, signInWithGoogle, signUpWithEmail } from '../services/supabase/auth';
+import {
+  sendEmailOtp,
+  signInWithEmail,
+  signInWithGoogle,
+  signUpWithEmail,
+  verifyEmailOtp,
+} from '../services/supabase/auth';
 import signinArchImg from '../assets/signin-arch.jpg';
 
 interface SignInPageProps {
   defaultMode?: 'signin' | 'signup';
 }
+
+const OTP_LENGTH = 6;
+const RESEND_COOLDOWN_SECONDS = 60;
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const TURNSTILE_SITE_KEY = (import.meta.env.VITE_TURNSTILE_SITE_KEY as string | undefined) ?? '';
 
 const GoogleIcon: React.FC = () => (
   <svg viewBox="0 0 24 24" className="w-[18px] h-[18px] shrink-0" aria-hidden="true">
@@ -41,21 +54,62 @@ export const SignInPage: React.FC<SignInPageProps> = ({ defaultMode = 'signin' }
   const navigate = useNavigate();
 
   const [mode, setMode] = useState<'signin' | 'signup'>(defaultMode);
+  const [authMethod, setAuthMethod] = useState<'otp' | 'password'>(
+    defaultMode === 'signup' ? 'password' : 'otp',
+  );
+  const [otpStep, setOtpStep] = useState<'email' | 'code'>('email');
   const [name, setName] = useState(settings.displayName === 'Guest Mover' ? '' : settings.displayName);
   const [email, setEmail] = useState(settings.email);
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [otpValue, setOtpValue] = useState('');
+  const [otpPhase, setOtpPhase] = useState<DominoOtpPhase>('idle');
+  const [lastErrorCode, setLastErrorCode] = useState<string | null>(null);
+  const [cooldown, setCooldown] = useState(0);
   const [keepSignedIn, setKeepSignedIn] = useState<boolean>(() => getKeepSignedInPreference());
   const [submitting, setSubmitting] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const [captchaReset, setCaptchaReset] = useState(0);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
 
   const isSignUp = mode === 'signup';
+  const effectiveMethod: 'otp' | 'password' = isSignUp ? 'password' : authMethod;
+  const isOtpCodeStep = effectiveMethod === 'otp' && otpStep === 'code';
+  const otpCode = otpValue;
+  const requiresCaptcha = Boolean(TURNSTILE_SITE_KEY && isSupabaseConfigured);
+
+  useEffect(() => {
+    if (cooldown <= 0) return;
+    const timer = window.setInterval(() => {
+      setCooldown((prev) => (prev <= 1 ? 0 : prev - 1));
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [cooldown]);
 
   const handleKeepSignedInChange = (checked: boolean) => {
     setKeepSignedIn(checked);
     setKeepSignedInPreference(checked);
+  };
+
+  const resetOtpStep = () => {
+    setOtpStep('email');
+    setOtpValue('');
+    setOtpPhase('idle');
+    setLastErrorCode(null);
+    setErrorMsg(null);
+    setStatusMsg(null);
+  };
+
+  const switchAuthMethod = (next: 'otp' | 'password') => {
+    setAuthMethod(next);
+    setOtpStep('email');
+    setOtpValue('');
+    setOtpPhase('idle');
+    setLastErrorCode(null);
+    setErrorMsg(null);
+    setStatusMsg(null);
   };
 
   const handleGoogleSignIn = async () => {
@@ -72,22 +126,121 @@ export const SignInPage: React.FC<SignInPageProps> = ({ defaultMode = 'signin' }
     }
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const requestOtp = async () => {
     setErrorMsg(null);
     setStatusMsg(null);
+
+    const normalizedEmail = email.trim().toLowerCase();
+    if (!EMAIL_REGEX.test(normalizedEmail)) {
+      setErrorMsg('Please enter a valid email address.');
+      return;
+    }
 
     if (!isSupabaseConfigured) {
       updateSettings({
         displayName: name.trim() || 'Guest Mover',
-        email: email.trim() || settings.email,
+        email: normalizedEmail,
       });
       navigate('/dashboard');
       return;
     }
 
-    if (!email.trim() || !password) {
-      setErrorMsg('Please enter both your email and password.');
+    if (requiresCaptcha && !captchaToken) {
+      setErrorMsg('Please complete the verification check first.');
+      return;
+    }
+
+    setSubmitting(true);
+    setKeepSignedInPreference(keepSignedIn);
+    try {
+      await sendEmailOtp(normalizedEmail, {
+        shouldCreateUser: true,
+        ...(captchaToken ? { captchaToken } : {}),
+        ...(isSignUp
+          ? {
+              displayName: name.trim() || normalizedEmail.split('@')[0],
+              defaultTargetReps: settings.defaultTargetReps || 12,
+            }
+          : {}),
+      });
+      setOtpStep('code');
+      setOtpValue('');
+      setOtpPhase('idle');
+      setLastErrorCode(null);
+      setCooldown(RESEND_COOLDOWN_SECONDS);
+      setStatusMsg(
+        'If that email is valid, we sent your 6-digit code (or sign-in link). Check your inbox and spam folder.',
+      );
+    } catch (err) {
+      const rawMessage = err instanceof Error ? err.message : '';
+      if (/rate limit|seconds/i.test(rawMessage)) {
+        setErrorMsg('Please wait a moment before requesting another code.');
+        setCooldown(RESEND_COOLDOWN_SECONDS);
+      } else {
+        setErrorMsg(rawMessage || 'Unable to send verification code. Please try again.');
+      }
+    } finally {
+      if (requiresCaptcha) {
+        setCaptchaReset((n) => n + 1);
+      }
+      setSubmitting(false);
+    }
+  };
+
+  const handleVerifyOtp = async (codeOverride?: string) => {
+    setErrorMsg(null);
+    setStatusMsg(null);
+
+    const code = (codeOverride ?? otpCode).replace(/\D/g, '');
+    if (code.length !== OTP_LENGTH) {
+      setErrorMsg(`Please enter the ${OTP_LENGTH}-digit code from your email.`);
+      return;
+    }
+
+    setSubmitting(true);
+    setOtpPhase('checking');
+    setLastErrorCode(null);
+    setKeepSignedInPreference(keepSignedIn);
+    try {
+      await verifyEmailOtp(email.trim().toLowerCase(), code);
+      setOtpPhase('success');
+      window.setTimeout(() => {
+        navigate('/dashboard');
+      }, 1750);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Invalid or expired code.';
+      setLastErrorCode(code);
+      setOtpPhase('error');
+      setErrorMsg(
+        /expired|invalid/i.test(message)
+          ? 'That code is invalid or expired. Please check it or request a new one.'
+          : message,
+      );
+      window.setTimeout(() => {
+        setOtpPhase('idle');
+        setOtpValue('');
+      }, 1100);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handlePasswordSubmit = async () => {
+    setErrorMsg(null);
+    setStatusMsg(null);
+
+    const normalizedEmail = email.trim().toLowerCase();
+    if (!isSupabaseConfigured) {
+      updateSettings({
+        displayName: name.trim() || 'Guest Mover',
+        email: normalizedEmail || settings.email,
+      });
+      navigate('/dashboard');
+      return;
+    }
+
+    if (!EMAIL_REGEX.test(normalizedEmail) || !password) {
+      setErrorMsg('Please enter both a valid email and password.');
       return;
     }
 
@@ -96,15 +249,21 @@ export const SignInPage: React.FC<SignInPageProps> = ({ defaultMode = 'signin' }
       return;
     }
 
+    if (requiresCaptcha && !captchaToken) {
+      setErrorMsg('Please complete the verification check first.');
+      return;
+    }
+
     setSubmitting(true);
     setKeepSignedInPreference(keepSignedIn);
     try {
       if (isSignUp) {
         const data = await signUpWithEmail(
-          email.trim(),
+          normalizedEmail,
           password,
-          name.trim() || email.trim().split('@')[0],
+          name.trim() || normalizedEmail.split('@')[0],
           settings.defaultTargetReps || 12,
+          captchaToken ?? undefined,
         );
         if (data.session) {
           navigate('/dashboard');
@@ -112,14 +271,28 @@ export const SignInPage: React.FC<SignInPageProps> = ({ defaultMode = 'signin' }
           setStatusMsg('Check your email to confirm your account, then sign in.');
         }
       } else {
-        await signInWithEmail(email.trim(), password);
+        await signInWithEmail(normalizedEmail, password, captchaToken ?? undefined);
         navigate('/dashboard');
       }
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Authentication failed. Please try again.';
       setErrorMsg(message);
     } finally {
+      if (requiresCaptcha) {
+        setCaptchaReset((n) => n + 1);
+      }
       setSubmitting(false);
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (effectiveMethod === 'password') {
+      await handlePasswordSubmit();
+    } else if (otpStep === 'email') {
+      await requestOtp();
+    } else {
+      await handleVerifyOtp();
     }
   };
 
@@ -129,6 +302,25 @@ export const SignInPage: React.FC<SignInPageProps> = ({ defaultMode = 'signin' }
     });
     navigate('/dashboard');
   };
+
+  const submitLabel = submitting
+    ? isOtpCodeStep
+      ? 'Verifying code…'
+      : effectiveMethod === 'otp'
+        ? 'Sending code…'
+        : 'Please wait…'
+    : isOtpCodeStep
+      ? 'Verify & continue'
+      : effectiveMethod === 'otp'
+        ? 'Send login code'
+        : isSignUp
+          ? 'Create account'
+          : 'Sign in with password';
+
+  const submitDisabled =
+    submitting ||
+    googleLoading ||
+    (isOtpCodeStep ? otpCode.length < OTP_LENGTH : requiresCaptcha && !captchaToken);
 
   return (
     <div className="min-h-screen relative flex items-stretch p-3 sm:p-5 lg:p-6">
@@ -192,142 +384,239 @@ export const SignInPage: React.FC<SignInPageProps> = ({ defaultMode = 'signin' }
           </div>
 
           {/* Centered Form Content */}
-          <div className="w-full max-w-[400px] mx-auto my-auto py-8 flex flex-col gap-7">
+          <div className="w-full max-w-[400px] mx-auto my-auto py-8 flex flex-col gap-6">
             <div className="flex flex-col gap-2.5">
               <h1 className="text-[46px] sm:text-[56px] leading-[0.94] tracking-[-0.02em] text-on-surface">
                 <span className="block font-serif italic font-normal">
-                  {isSignUp ? 'Enter the' : 'Welcome'}
+                  {isOtpCodeStep ? 'Check your' : isSignUp ? 'Enter the' : 'Welcome'}
                 </span>
                 <span className="flex flex-wrap items-baseline gap-x-2.5 font-serif italic font-normal -mt-1">
-                  <span>{isSignUp ? 'studio,' : 'back to'}</span>
+                  <span>{isOtpCodeStep ? 'inbox for' : isSignUp ? 'studio,' : 'back to'}</span>
                   <span className="font-script not-italic font-normal text-[60px] sm:text-[72px] leading-[0.86] bg-gradient-to-r from-[#FF7B39] via-[#E34D32] to-[#C8375B] bg-clip-text text-transparent pr-2">
-                    {isSignUp ? 'quietly.' : 'balance.'}
+                    {isOtpCodeStep ? 'your code.' : isSignUp ? 'quietly.' : 'balance.'}
                   </span>
                 </span>
               </h1>
               <p className="font-body text-[13.5px] leading-[1.65] text-on-surface-variant">
-                Sync sessions and streaks securely across devices with Supabase.
+                {isOtpCodeStep
+                  ? `Enter the 6-digit code sent to ${email.trim().toLowerCase()}.`
+                  : isSignUp
+                    ? 'Create your Kaivalya account with your email and a password.'
+                    : 'Sign in with a 6-digit email code or your password.'}
               </p>
             </div>
 
-            {/* Google OAuth Button */}
-            <button
-              type="button"
-              onClick={handleGoogleSignIn}
-              disabled={googleLoading || submitting}
-              className="w-full py-3.5 px-5 rounded-full liquid-glass-secondary text-on-surface flex items-center justify-center gap-3 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
-            >
-              <GoogleIcon />
-              <span className="font-label text-[14px] font-semibold">
-                {googleLoading ? 'Connecting to Google…' : 'Continue with Google'}
-              </span>
-            </button>
-
-            {/* Hairline Divider */}
-            <div className="flex items-center gap-4">
-              <span className="flex-1 h-px bg-ink/12" />
-              <span className="font-mono text-[10.5px] uppercase tracking-[0.2em] text-on-surface-variant/75">
-                or email
-              </span>
-              <span className="flex-1 h-px bg-ink/12" />
-            </div>
-
-            {/* Quiet Hairline Underline Mode Switcher */}
-            <div
-              role="tablist"
-              aria-label="Profile mode"
-              className="flex items-center gap-7 border-b border-ink/12"
-            >
-              {[
-                { key: 'signin' as const, label: 'Sign in' },
-                { key: 'signup' as const, label: 'Create account' },
-              ].map((tab) => {
-                const active = mode === tab.key;
-                return (
-                  <button
-                    key={tab.key}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    onClick={() => {
-                      setMode(tab.key);
-                      setErrorMsg(null);
-                      setStatusMsg(null);
-                    }}
-                    className={`relative pb-3 font-label text-[13px] font-semibold tracking-[0.04em] transition-colors cursor-pointer ${
-                      active ? 'text-on-surface' : 'text-on-surface-variant/65 hover:text-on-surface'
-                    }`}
-                  >
-                    {tab.label}
-                    <span
-                      className={`absolute left-0 right-0 -bottom-px h-[2px] rounded-full bg-gradient-to-r from-[#FF8A47] to-[#D93D5E] transition-all duration-300 ${
-                        active ? 'opacity-100 scale-x-100' : 'opacity-0 scale-x-0'
-                      }`}
-                    />
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Minimal Bottom-Border Atelier Inputs */}
-            <form onSubmit={handleSubmit} className="flex flex-col gap-5">
-              {isSignUp && (
-                <label className="flex flex-col gap-1 group">
-                  <span className="font-mono text-[10.5px] uppercase tracking-[0.2em] text-on-surface-variant group-focus-within:text-coral transition-colors">
-                    Display name
+            {!isOtpCodeStep && (
+              <>
+                {/* Google OAuth Button */}
+                <button
+                  type="button"
+                  onClick={handleGoogleSignIn}
+                  disabled={googleLoading || submitting}
+                  className="w-full py-3.5 px-5 rounded-full liquid-glass-secondary text-on-surface flex items-center justify-center gap-3 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                >
+                  <GoogleIcon />
+                  <span className="font-label text-[14px] font-semibold">
+                    {googleLoading ? 'Connecting to Google…' : 'Continue with Google'}
                   </span>
-                  <input
-                    type="text"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder="Your name"
-                    className="w-full py-2.5 bg-transparent border-0 border-b border-ink/20 text-[15.5px] font-body text-on-surface placeholder:text-on-surface-variant/45 focus:border-coral focus:outline-none transition-colors"
+                </button>
+
+                {/* Hairline Divider */}
+                <div className="flex items-center gap-4">
+                  <span className="flex-1 h-px bg-ink/12" />
+                  <span className="font-mono text-[10.5px] uppercase tracking-[0.2em] text-on-surface-variant/75">
+                    or email
+                  </span>
+                  <span className="flex-1 h-px bg-ink/12" />
+                </div>
+
+                {/* Quiet Hairline Underline Mode Switcher */}
+                <div
+                  role="tablist"
+                  aria-label="Profile mode"
+                  className="flex items-center gap-7 border-b border-ink/12"
+                >
+                  {[
+                    { key: 'signin' as const, label: 'Sign in' },
+                    { key: 'signup' as const, label: 'Create account' },
+                  ].map((tab) => {
+                    const active = mode === tab.key;
+                    return (
+                      <button
+                        key={tab.key}
+                        type="button"
+                        role="tab"
+                        aria-selected={active}
+                        onClick={() => {
+                          setMode(tab.key);
+                          setAuthMethod(tab.key === 'signup' ? 'password' : 'otp');
+                          setOtpStep('email');
+                          setOtpValue('');
+                          setOtpPhase('idle');
+                          setLastErrorCode(null);
+                          setErrorMsg(null);
+                          setStatusMsg(null);
+                        }}
+                        className={`relative pb-3 font-label text-[13px] font-semibold tracking-[0.04em] transition-colors cursor-pointer ${
+                          active
+                            ? 'text-on-surface'
+                            : 'text-on-surface-variant/65 hover:text-on-surface'
+                        }`}
+                      >
+                        {tab.label}
+                        <span
+                          className={`absolute left-0 right-0 -bottom-px h-[2px] rounded-full bg-gradient-to-r from-[#FF8A47] to-[#D93D5E] transition-all duration-300 ${
+                            active ? 'opacity-100 scale-x-100' : 'opacity-0 scale-x-0'
+                          }`}
+                        />
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Method Toggle: only shown on Sign in (password is mandatory for Create account) */}
+                {!isSignUp && (
+                  <div
+                    role="tablist"
+                    aria-label="Email authentication method"
+                    className="grid grid-cols-2 p-1 rounded-full bg-white/50 border border-ink/10"
+                  >
+                    {[
+                      { key: 'otp' as const, label: 'Login code' },
+                      { key: 'password' as const, label: 'Password' },
+                    ].map((item) => {
+                      const active = effectiveMethod === item.key;
+                      return (
+                        <button
+                          key={item.key}
+                          type="button"
+                          role="tab"
+                          aria-selected={active}
+                          onClick={() => switchAuthMethod(item.key)}
+                          className={`py-2 px-3 rounded-full font-label text-[12.5px] font-semibold transition-all cursor-pointer ${
+                            active
+                              ? 'bg-ink text-white shadow-sm'
+                              : 'text-on-surface-variant hover:text-on-surface'
+                          }`}
+                        >
+                          {item.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </>
+            )}
+
+            {/* Form Body */}
+            <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+              {!isOtpCodeStep ? (
+                <>
+                  {isSignUp && (
+                    <label className="flex flex-col gap-1 group">
+                      <span className="font-mono text-[10.5px] uppercase tracking-[0.2em] text-on-surface-variant group-focus-within:text-coral transition-colors">
+                        Display name
+                      </span>
+                      <input
+                        type="text"
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                        placeholder="Your name"
+                        autoComplete="name"
+                        className="w-full py-2.5 bg-transparent border-0 border-b border-ink/20 text-[15.5px] font-body text-on-surface placeholder:text-on-surface-variant/45 focus:border-coral focus:outline-none transition-colors"
+                      />
+                    </label>
+                  )}
+
+                  <label className="flex flex-col gap-1 group">
+                    <span className="font-mono text-[10.5px] uppercase tracking-[0.2em] text-on-surface-variant group-focus-within:text-coral transition-colors">
+                      Email
+                    </span>
+                    <input
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="you@example.com"
+                      autoComplete="email"
+                      className="w-full py-2.5 bg-transparent border-0 border-b border-ink/20 text-[15.5px] font-body text-on-surface placeholder:text-on-surface-variant/45 focus:border-coral focus:outline-none transition-colors"
+                    />
+                  </label>
+
+                  {effectiveMethod === 'password' && (
+                    <label className="flex flex-col gap-1 group">
+                      <span className="font-mono text-[10.5px] uppercase tracking-[0.2em] text-on-surface-variant group-focus-within:text-coral transition-colors">
+                        Password
+                      </span>
+                      <div className="relative flex items-center">
+                        <input
+                          type={showPassword ? 'text' : 'password'}
+                          value={password}
+                          onChange={(e) => setPassword(e.target.value)}
+                          placeholder="••••••••"
+                          autoComplete={isSignUp ? 'new-password' : 'current-password'}
+                          className="w-full py-2.5 pr-9 bg-transparent border-0 border-b border-ink/20 text-[15.5px] font-body text-on-surface placeholder:text-on-surface-variant/45 focus:border-coral focus:outline-none transition-colors"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowPassword((prev) => !prev)}
+                          aria-label={showPassword ? 'Hide password' : 'Show password'}
+                          className="absolute right-0 p-1.5 text-on-surface-variant/65 hover:text-coral transition-colors cursor-pointer rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral"
+                        >
+                          <MaterialIcon
+                            name={showPassword ? 'visibility_off' : 'visibility'}
+                            className="text-[19px]"
+                          />
+                        </button>
+                      </div>
+                    </label>
+                  )}
+                </>
+              ) : (
+                <div className="flex flex-col gap-4">
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-[10.5px] uppercase tracking-[0.2em] text-on-surface-variant">
+                      6-digit code
+                    </span>
+                    <button
+                      type="button"
+                      onClick={resetOtpStep}
+                      className="font-label text-[12px] font-medium text-coral hover:opacity-80 transition-opacity cursor-pointer"
+                    >
+                      Change email
+                    </button>
+                  </div>
+
+                  <DominoOtpInput
+                    value={otpValue}
+                    onChange={(next) => {
+                      setOtpValue(next);
+                      setErrorMsg(null);
+                    }}
+                    onComplete={(code) => void handleVerifyOtp(code)}
+                    onVerifiedContinue={() => navigate('/dashboard')}
+                    phase={otpPhase}
+                    length={OTP_LENGTH}
+                    lastErrorCode={lastErrorCode}
+                    disabled={submitting}
                   />
-                </label>
+
+                  <div className="flex items-center justify-between text-[12.5px]">
+                    <span className="font-body text-on-surface-variant/85">
+                      Didn’t receive it?
+                    </span>
+                    <button
+                      type="button"
+                      onClick={resetOtpStep}
+                      disabled={cooldown > 0 || submitting || otpPhase === 'success'}
+                      className="font-label font-semibold text-on-surface hover:text-coral transition-colors disabled:opacity-45 disabled:pointer-events-none cursor-pointer"
+                    >
+                      {cooldown > 0 ? `Resend in ${cooldown}s` : 'Request new code'}
+                    </button>
+                  </div>
+                </div>
               )}
 
-              <label className="flex flex-col gap-1 group">
-                <span className="font-mono text-[10.5px] uppercase tracking-[0.2em] text-on-surface-variant group-focus-within:text-coral transition-colors">
-                  Email
-                </span>
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="you@example.com"
-                  autoComplete="email"
-                  className="w-full py-2.5 bg-transparent border-0 border-b border-ink/20 text-[15.5px] font-body text-on-surface placeholder:text-on-surface-variant/45 focus:border-coral focus:outline-none transition-colors"
-                />
-              </label>
-
-              <label className="flex flex-col gap-1 group">
-                <span className="font-mono text-[10.5px] uppercase tracking-[0.2em] text-on-surface-variant group-focus-within:text-coral transition-colors">
-                  Password
-                </span>
-                <div className="relative flex items-center">
-                  <input
-                    type={showPassword ? 'text' : 'password'}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="••••••••"
-                    autoComplete={isSignUp ? 'new-password' : 'current-password'}
-                    className="w-full py-2.5 pr-9 bg-transparent border-0 border-b border-ink/20 text-[15.5px] font-body text-on-surface placeholder:text-on-surface-variant/45 focus:border-coral focus:outline-none transition-colors"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((prev) => !prev)}
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    className="absolute right-0 p-1.5 text-on-surface-variant/65 hover:text-coral transition-colors cursor-pointer rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral"
-                  >
-                    <MaterialIcon
-                      name={showPassword ? 'visibility_off' : 'visibility'}
-                      className="text-[19px]"
-                    />
-                  </button>
-                </div>
-              </label>
-
-              {/* Keep me signed in toggle (applies to both Google & Email) */}
+              {/* Keep me signed in toggle */}
               <label className="flex items-start gap-2.5 cursor-pointer select-none pt-0.5 group">
                 <span className="relative flex items-center justify-center mt-0.5">
                   <input
@@ -372,23 +661,27 @@ export const SignInPage: React.FC<SignInPageProps> = ({ defaultMode = 'signin' }
                 </p>
               )}
 
-              <button
-                type="submit"
-                disabled={submitting || googleLoading}
-                className="group w-full py-3.5 rounded-full liquid-glass-primary flex items-center justify-center gap-2 cursor-pointer mt-1 disabled:opacity-60 disabled:cursor-not-allowed"
-              >
-                <span className="font-label text-[14px] font-semibold">
-                  {submitting
-                    ? 'Please wait…'
-                    : isSignUp
-                      ? 'Create account'
-                      : 'Sign in with email'}
-                </span>
-                <MaterialIcon
-                  name="arrow_forward"
-                  className="text-[17px] transition-transform duration-300 group-hover:translate-x-0.5"
+              {!isOtpCodeStep && requiresCaptcha && (
+                <TurnstileWidget
+                  siteKey={TURNSTILE_SITE_KEY}
+                  onToken={setCaptchaToken}
+                  resetSignal={captchaReset}
                 />
-              </button>
+              )}
+
+              {!(isOtpCodeStep && otpPhase === 'success') && (
+                <button
+                  type="submit"
+                  disabled={submitDisabled}
+                  className="group w-full py-3.5 rounded-full liquid-glass-primary flex items-center justify-center gap-2 cursor-pointer mt-1 disabled:opacity-60 disabled:cursor-not-allowed"
+                >
+                  <span className="font-label text-[14px] font-semibold">{submitLabel}</span>
+                  <MaterialIcon
+                    name="arrow_forward"
+                    className="text-[17px] transition-transform duration-300 group-hover:translate-x-0.5"
+                  />
+                </button>
+              )}
             </form>
 
             <div className="flex flex-wrap items-center justify-between gap-3">

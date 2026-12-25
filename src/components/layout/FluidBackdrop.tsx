@@ -141,25 +141,25 @@ export const FluidBackdrop: React.FC<FluidBackdropProps> = ({ variant = 'light' 
       }`}
       style={{ contain: 'strict', transform: 'translate3d(0, 0, 0)' }}
     >
-      {/* Layer 1: Flowing liquid gradient underlayer */}
+      {/* Layer 1: Flowing liquid gradient underlayer (rich animated blur on desktop, crisp GPU-friendly gradients on phone) */}
       <div className="absolute inset-0 overflow-hidden">
         <div
-          className={`absolute -top-24 -left-20 w-[56vw] h-[56vw] max-w-[700px] max-h-[700px] rounded-full blur-3xl opacity-85 ${
+          className={`absolute -top-24 -left-20 w-[56vw] h-[56vw] max-w-[700px] max-h-[700px] rounded-full blur-2xl md:blur-3xl opacity-85 ${
             isDark ? 'fluid-blob-dark-1' : 'fluid-blob-1'
           }`}
         />
         <div
-          className={`absolute -bottom-24 -left-24 w-[62vw] h-[62vw] max-w-[780px] max-h-[780px] rounded-full blur-3xl ${
+          className={`hidden md:block absolute -bottom-24 -left-24 w-[62vw] h-[62vw] max-w-[780px] max-h-[780px] rounded-full blur-3xl ${
             isDark ? 'fluid-blob-dark-1' : 'fluid-blob-1'
           }`}
         />
         <div
-          className={`absolute top-[10%] left-[22%] w-[54vw] h-[54vw] max-w-[700px] max-h-[700px] rounded-full blur-3xl ${
+          className={`absolute top-[10%] left-[22%] w-[54vw] h-[54vw] max-w-[700px] max-h-[700px] rounded-full blur-2xl md:blur-3xl ${
             isDark ? 'fluid-blob-dark-2' : 'fluid-blob-2'
           }`}
         />
         <div
-          className={`absolute -top-28 -right-20 w-[56vw] h-[56vw] max-w-[720px] max-h-[720px] rounded-full blur-3xl ${
+          className={`hidden md:block absolute -top-28 -right-20 w-[56vw] h-[56vw] max-w-[720px] max-h-[720px] rounded-full blur-3xl ${
             isDark ? 'fluid-blob-dark-3' : 'fluid-blob-3'
           }`}
         />
@@ -229,11 +229,17 @@ export const FluidBackdrop: React.FC<FluidBackdropProps> = ({ variant = 'light' 
         }`}
       />
 
-      {/* Layer 4: Frosted glass backdrop veil */}
-      <div className={`absolute inset-0 ${isDark ? 'glass-veil-dark' : 'glass-veil'}`} />
+      {/* Layer 4: Frosted glass backdrop veil (desktop blur; lightweight tint on mobile to keep 60fps) */}
+      <div
+        className={`absolute inset-0 ${
+          isDark
+            ? 'bg-[#171718]/22 md:bg-transparent md:glass-veil-dark'
+            : 'bg-white/10 md:bg-transparent md:glass-veil'
+        }`}
+      />
 
-      {/* Layer 5: Fine tactile glass grain texture */}
-      <svg className="absolute inset-0 w-full h-full opacity-[0.055] mix-blend-multiply dark:mix-blend-overlay">
+      {/* Layer 5: Fine tactile glass grain texture (desktop only — SVG feTurbulence hurts phone FPS) */}
+      <svg className="hidden md:block absolute inset-0 w-full h-full opacity-[0.055] mix-blend-multiply dark:mix-blend-overlay">
         <filter id={`frosted-grain-${variant}`}>
           <feTurbulence
             type="fractalNoise"

@@ -144,22 +144,22 @@ export const Navbar: React.FC = () => {
               </div>
             </nav>
 
-            {/* Zone 3: Minimal Action Pill */}
-            <div className="flex items-center gap-1.5 shrink-0">
+            {/* Zone 3: Minimal Action Pill (Sign in always visible on phones) */}
+            <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
               <Link
                 to="/sign-in"
-                className="hidden sm:inline-flex items-center justify-center px-3.5 py-1.5 rounded-full text-[13px] font-medium text-on-surface-variant hover:text-on-surface hover:bg-white/50 transition-colors duration-200"
+                className="inline-flex items-center justify-center px-2.5 sm:px-3.5 py-1.5 rounded-full text-[12.5px] sm:text-[13px] font-medium text-on-surface-variant hover:text-on-surface hover:bg-white/50 transition-colors duration-200 whitespace-nowrap"
               >
                 Sign in
               </Link>
               <Link
                 to="/dashboard"
-                className="group inline-flex items-center justify-center gap-1.5 px-4 sm:px-5 py-2 rounded-full liquid-glass-primary shrink-0"
+                className="group inline-flex items-center justify-center gap-1 sm:gap-1.5 px-3 sm:px-5 py-1.5 sm:py-2 rounded-full liquid-glass-primary shrink-0 whitespace-nowrap"
               >
-                <span className="font-label text-[13px] font-semibold">Start</span>
+                <span className="font-label text-[12.5px] sm:text-[13px] font-semibold">Start</span>
                 <MaterialIcon
                   name="arrow_forward"
-                  className="text-[15px] transition-transform duration-300 group-hover:translate-x-0.5"
+                  className="text-[14px] sm:text-[15px] transition-transform duration-300 group-hover:translate-x-0.5"
                 />
               </Link>
             </div>

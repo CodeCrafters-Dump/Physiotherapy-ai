@@ -701,7 +701,276 @@
   animation: spineDash 6.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
+/* ProcessShowcase — Atelier Arch Triptych Keyframes */
+@keyframes processTextEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+    filter: blur(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    filter: blur(0px);
+  }
+}
+
+@keyframes processMetaEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes processRingBreathe {
+  0%, 100% {
+    transform: scale(0.95);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 0.85;
+  }
+}
+
+@keyframes processRingRotate {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes processFrameLock {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.78;
+  }
+  50% {
+    transform: scale(0.975);
+    opacity: 1;
+  }
+}
+
+@keyframes processHorizonScan {
+  0% {
+    top: 8%;
+    opacity: 0;
+  }
+  18%, 82% {
+    opacity: 0.9;
+  }
+  100% {
+    top: 90%;
+    opacity: 0;
+  }
+}
+
+@keyframes processPoseTrace {
+  0% {
+    stroke-dashoffset: 340;
+    opacity: 0.25;
+  }
+  45%, 80% {
+    stroke-dashoffset: 0;
+    opacity: 0.95;
+  }
+  100% {
+    stroke-dashoffset: -340;
+    opacity: 0.25;
+  }
+}
+
+.process-text-enter {
+  animation: processTextEnter 680ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.process-meta-enter {
+  animation: processMetaEnter 580ms cubic-bezier(0.16, 1, 0.3, 1) 120ms both;
+}
+
+.process-ring-breathe {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: processRingBreathe 4.6s ease-in-out infinite;
+}
+
+.process-ring-rotate {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: processRingRotate 30s linear infinite;
+}
+
+.process-dot-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pulseSlow 2.8s ease-in-out infinite;
+}
+
+.process-frame-lock {
+  animation: processFrameLock 4.2s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+.process-horizon-scan {
+  animation: processHorizonScan 4.4s cubic-bezier(0.42, 0, 0.58, 1) infinite;
+}
+
+.process-pose-trace {
+  stroke-dasharray: 340;
+  animation: processPoseTrace 5.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.process-pose-trace-delayed {
+  stroke-dasharray: 340;
+  animation: processPoseTrace 5.4s cubic-bezier(0.4, 0, 0.2, 1) 0.35s infinite;
+}
+
+/* Domino 3D OTP Animation (Kaivalya Theme) */
+@keyframes dominoStageShake {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  18% { transform: translate3d(-7px, 0, 0); }
+  36% { transform: translate3d(7px, 0, 0); }
+  54% { transform: translate3d(-5px, 0, 0); }
+  72% { transform: translate3d(5px, 0, 0); }
+  88% { transform: translate3d(-2px, 0, 0); }
+}
+
+@keyframes dominoPendulumSwing {
+  0% { transform: rotate(22deg); }
+  40% { transform: rotate(36deg); }
+  72% { transform: rotate(-16deg); }
+  100% { transform: rotate(-4deg); }
+}
+
+@keyframes dominoPendulumReady {
+  0%, 100% { transform: rotate(24deg); }
+  50% { transform: rotate(32deg); }
+}
+
+@keyframes dominoTileFall {
+  0% {
+    transform: perspective(600px) rotateY(-18deg) rotateZ(0deg);
+  }
+  55% {
+    transform: perspective(600px) rotateY(-18deg) rotateZ(58deg) translateY(4px);
+  }
+  100% {
+    transform: perspective(600px) rotateY(-18deg) rotateZ(72deg) translateY(8px);
+    opacity: 0.92;
+  }
+}
+
+@keyframes dominoStageFlatten {
+  0%, 58% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.94) translateY(10px);
+  }
+}
+
+@keyframes dominoVerifiedReveal {
+  0%, 56% {
+    opacity: 0;
+    transform: scale(0.82);
+  }
+  82% {
+    opacity: 1;
+    transform: scale(1.03);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes dominoRailScan {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(300%); }
+}
+
+.domino-stage-shake {
+  animation: dominoStageShake 460ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+.domino-pendulum-swing {
+  animation: dominoPendulumSwing 560ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.domino-pendulum-ready {
+  animation: dominoPendulumReady 1.2s ease-in-out infinite;
+}
+
+.domino-pendulum-fade {
+  opacity: 0;
+  transition: opacity 380ms ease 520ms;
+}
+
+.domino-tile-fall {
+  animation: dominoTileFall 460ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.domino-stage-flatten {
+  animation: dominoStageFlatten 1150ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.domino-verified-reveal {
+  animation: dominoVerifiedReveal 1280ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.domino-rail-scan {
+  animation: dominoRailScan 1.15s ease-in-out infinite;
+}
+
+/* Mobile 60fps optimization — preserves visual look while eliminating heavy per-frame repaints */
+@media (max-width: 767px) {
+  .fluid-blob-1,
+  .fluid-blob-2,
+  .fluid-blob-3,
+  .fluid-blob-dark-1,
+  .fluid-blob-dark-2,
+  .fluid-blob-dark-3 {
+    animation: none;
+  }
+
+  .fluted-slat {
+    animation: none;
+    will-change: auto;
+  }
+
+  .fluted-sheen {
+    animation-duration: 18s;
+  }
+
+  .navbar-shimmer-ring {
+    animation: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .domino-stage-shake,
+  .domino-pendulum-swing,
+  .domino-pendulum-ready,
+  .domino-tile-fall,
+  .domino-stage-flatten,
+  .domino-verified-reveal,
+  .domino-rail-scan,
+  .process-text-enter,
+  .process-meta-enter,
+  .process-ring-breathe,
+  .process-ring-rotate,
+  .process-dot-pulse,
+  .process-frame-lock,
+  .process-horizon-scan,
+  .process-pose-trace,
+  .process-pose-trace-delayed,
   .footer-wordmark-shimmer,
   .coming-soon-text,
   .coming-soon-rule,

@@ -5,11 +5,9 @@ import { EditorialFooter } from '../components/layout/EditorialFooter';
 import { Navbar } from '../components/layout/Navbar';
 import { MaterialIcon } from '../components/ui/MaterialIcon';
 import { HeroPostureVisual } from '../components/ui/HeroPostureVisual';
+import { ProcessShowcase } from '../components/ui/ProcessShowcase';
 import { Reveal, ScrollProgressBar } from '../components/ui/Reveal';
 import { EXERCISES } from '../data/exercises';
-import step1Img from '../assets/step-1.jpg';
-import step2Img from '../assets/step-2.jpg';
-import step3Img from '../assets/step-3.jpg';
 
 const MARQUEE_ITEMS = [
   'Posture',
@@ -39,13 +37,6 @@ export const LandingPage: React.FC = () => {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-4 items-center min-h-[520px] md:min-h-[580px]">
               {/* Left Editorial Typography */}
               <div className="lg:col-span-6 relative z-10 flex flex-col items-start gap-6">
-                <span className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white/50 backdrop-blur-md border border-white/75 shadow-sm">
-                  <span className="w-1.5 h-1.5 rounded-full bg-coral" />
-                  <span className="font-body text-[12px] font-medium tracking-[0.02em] text-on-surface-variant">
-                    In-browser AI physiotherapy &amp; movement studio
-                  </span>
-                </span>
-
                 <h1 className="text-[64px] sm:text-[82px] md:text-[96px] leading-[0.94] tracking-[-0.02em] text-on-surface flex flex-col gap-0">
                   <span className="block font-serif italic font-normal">Move,</span>
                   <span className="flex flex-wrap items-baseline gap-x-2 sm:gap-x-2.5 font-serif italic font-normal -mt-1 sm:-mt-1.5">
@@ -160,77 +151,8 @@ export const LandingPage: React.FC = () => {
             </p>
           </Reveal>
 
-          {/* Apple-style Sticky Layered Glass Step Deck */}
-          <div className="flex flex-col gap-8 md:gap-10 pb-8">
-            {[
-              {
-                num: '01',
-                tag: 'Select',
-                title: 'Pick your movement',
-                desc: 'Choose Bodyweight Squat for full real-time MediaPipe tracking and set a comfortable rep goal for today.',
-                img: step1Img,
-                alt: 'Minimalist wellness space with a rolled terracotta yoga mat on light oak floor',
-                caption: 'Bodyweight Squat • Live AI',
-                stickyTop: 'lg:top-[96px]',
-              },
-              {
-                num: '02',
-                tag: 'Frame',
-                title: 'Prop up any camera',
-                desc: 'Rest your phone or laptop nearby. Kaivalya automatically verifies framing, lighting, and pose clarity.',
-                img: step2Img,
-                alt: 'Minimalist smartphone on a matte stone stand beside a cream yoga mat',
-                caption: 'Auto-framing check',
-                stickyTop: 'lg:top-[118px]',
-              },
-              {
-                num: '03',
-                tag: 'Flow',
-                title: 'Move with live cues',
-                desc: 'Follow whisper-quiet skeleton alignment overlays and watch every controlled repetition count automatically.',
-                img: step3Img,
-                alt: 'Sleek laptop on a travertine bench facing a sunlit yoga mat',
-                caption: 'Real-time angle tracking',
-                stickyTop: 'lg:top-[140px]',
-              },
-            ].map((step) => (
-              <div
-                key={step.num}
-                className={`group lg:sticky ${step.stickyTop} rounded-[32px] bg-[#FAF6F3]/88 backdrop-blur-2xl border border-white/90 ring-1 ring-inset ring-white/75 p-6 sm:p-8 md:p-10 shadow-[0_28px_70px_-28px_rgba(30,22,18,0.22),0_4px_16px_-6px_rgba(227,77,50,0.12)] grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center transition-transform duration-500 ease-out`}
-              >
-                <div className="lg:col-span-5 flex flex-col gap-5">
-                  <div className="flex items-center justify-between gap-4 border-b border-ink/10 pb-4">
-                    <span className="font-serif italic text-[56px] md:text-[68px] leading-none bg-gradient-to-br from-[#FF8A47] via-[#E34D32] to-[#C8375B] bg-clip-text text-transparent">
-                      {step.num}
-                    </span>
-                    <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-on-surface-variant">
-                      {step.tag}
-                    </span>
-                  </div>
-                  <h3 className="font-serif italic text-[34px] md:text-[42px] leading-[1.05] text-on-surface">
-                    {step.title}
-                  </h3>
-                  <p className="font-body text-[15px] leading-[1.7] text-on-surface-variant max-w-[390px]">
-                    {step.desc}
-                  </p>
-                  <span className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-coral pt-1">
-                    <span className="w-1.5 h-1.5 rounded-full bg-coral" />
-                    {step.caption}
-                  </span>
-                </div>
-
-                <div className="lg:col-span-7">
-                  <div className="relative rounded-2xl overflow-hidden border border-white/80 shadow-[0_18px_42px_-20px_rgba(30,22,18,0.24)]">
-                    <img
-                      src={step.img}
-                      alt={step.alt}
-                      className="w-full h-[250px] sm:h-[310px] md:h-[350px] object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.04]"
-                    />
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
+          {/* Scroll-Choreographed Atelier Arch Showcase */}
+          <ProcessShowcase />
         </section>
 
         {/* Capabilities — Open Editorial Typographic Ledger (No Box Grid) */}
