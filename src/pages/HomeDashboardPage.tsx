@@ -176,20 +176,30 @@ export const HomeDashboardPage: React.FC = () => {
           </div>
         </article>
 
-        {/* Right: Serene Frosted Glass Daily Rhythm Column */}
-        <article className="lg:col-span-4 rounded-[28px] bg-white/55 backdrop-blur-2xl border border-white/80 p-6 sm:p-7 flex flex-col justify-between gap-6 shadow-[0_18px_46px_-22px_rgba(20,16,14,0.12),inset_0_1px_0_rgba(255,255,255,0.85)]">
-          <div className="flex items-center justify-between">
+        {/* Right: Sculptural Porcelain-Ivory Daily Rhythm Card */}
+        <article className="lg:col-span-4 relative overflow-hidden rounded-[28px] bg-[#FCF9F4]/92 dark:bg-[#1A181F]/92 backdrop-blur-xl border border-[#E6DCD2] dark:border-white/12 p-6 sm:p-7 flex flex-col justify-between gap-6 shadow-[0_22px_50px_-24px_rgba(48,26,18,0.22),0_1px_0_rgba(255,255,255,0.9)_inset] dark:shadow-[0_24px_56px_-22px_rgba(0,0,0,0.68),0_1px_0_rgba(255,255,255,0.08)_inset]">
+          {/* Subtle top signature sunset-coral hairline */}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute top-0 left-7 right-7 h-[2px] rounded-b-full bg-gradient-to-r from-[#FF9A5A] via-[#E34D32] to-[#C8375B] opacity-85"
+          />
+          {/* Soft warm corner radial illumination */}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-14 -right-14 w-36 h-36 rounded-full bg-gradient-to-bl from-[#FF9A5A]/22 to-transparent blur-2xl"
+          />
+          <div className="relative z-10 flex items-center justify-between">
             <span className="font-mono text-[10.5px] uppercase tracking-[0.2em] text-on-surface-variant">
               Today’s rhythm
             </span>
-            <span className="font-mono text-[11px] font-semibold text-coral">
+            <span className="px-2.5 py-1 rounded-full bg-[#FBE8DF] dark:bg-[#E34D32]/20 font-mono text-[11px] font-semibold text-[#C83A21] dark:text-[#FF9A66]">
               {streak > 0 ? `${streak}d streak` : 'Day 1'}
             </span>
           </div>
 
-          <div className="flex flex-col gap-3">
+          <div className="relative z-10 flex flex-col gap-3">
             <div className="flex items-baseline gap-1.5">
-              <span className="font-serif italic text-[54px] leading-none text-on-surface tabular-nums">
+              <span className="font-serif italic text-[56px] leading-none text-on-surface tabular-nums">
                 {stats.todayCount}
               </span>
               <span className="font-serif italic text-[26px] leading-none text-on-surface-variant/75">
@@ -199,17 +209,17 @@ export const HomeDashboardPage: React.FC = () => {
                 sessions
               </span>
             </div>
-            <div className="w-full h-[3px] rounded-full bg-ink/10 overflow-hidden">
+            <div className="w-full h-[5px] rounded-full bg-[#EAE2D8] dark:bg-white/10 overflow-hidden">
               <div
                 className="h-full rounded-full bg-gradient-to-r from-[#FF8E52] to-[#C8375B] transition-all duration-500 ease-out"
-                style={{ width: `${goalPercent}%` }}
+                style={{ width: `${Math.max(goalPercent, stats.todayCount === 0 ? 4 : 0)}%` }}
               />
             </div>
           </div>
 
-          <div className="pt-4 border-t border-ink/10 grid grid-cols-2 gap-4">
+          <div className="relative z-10 pt-4 border-t border-[#E6DCD2] dark:border-white/10 grid grid-cols-2 gap-4">
             <div className="flex flex-col">
-              <span className="font-serif italic text-[28px] leading-none text-on-surface tabular-nums">
+              <span className="font-serif italic text-[30px] leading-none text-on-surface tabular-nums">
                 {stats.weeklyReps}
               </span>
               <span className="font-body text-[11.5px] text-on-surface-variant mt-1">
@@ -217,7 +227,7 @@ export const HomeDashboardPage: React.FC = () => {
               </span>
             </div>
             <div className="flex flex-col">
-              <span className="font-serif italic text-[28px] leading-none text-on-surface tabular-nums">
+              <span className="font-serif italic text-[30px] leading-none text-on-surface tabular-nums">
                 {stats.avgScore > 0 ? `${stats.avgScore}` : '—'}
               </span>
               <span className="font-body text-[11.5px] text-on-surface-variant mt-1">
@@ -228,20 +238,24 @@ export const HomeDashboardPage: React.FC = () => {
         </article>
       </section>
 
-      {/* Insights Row — Clean Frosted Glass Panels */}
+      {/* Insights Row — Sculptural Porcelain-Ivory & Smoked Velvet Cards */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch apple-enter apple-delay-2">
         {/* Weekly Activity */}
-        <article className="lg:col-span-7 rounded-[28px] bg-white/48 backdrop-blur-2xl border border-white/75 p-6 sm:p-7 flex flex-col justify-between gap-6 shadow-[0_16px_42px_-22px_rgba(20,16,14,0.1),inset_0_1px_0_rgba(255,255,255,0.8)]">
+        <article className="lg:col-span-7 relative overflow-hidden rounded-[28px] bg-[#FCF9F4]/92 dark:bg-[#1A181F]/92 backdrop-blur-xl border border-[#E6DCD2] dark:border-white/12 p-6 sm:p-7 flex flex-col justify-between gap-6 shadow-[0_22px_50px_-24px_rgba(48,26,18,0.20),0_1px_0_rgba(255,255,255,0.9)_inset] dark:shadow-[0_24px_56px_-22px_rgba(0,0,0,0.68),0_1px_0_rgba(255,255,255,0.08)_inset]">
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute top-0 left-7 w-20 h-[2px] rounded-b-full bg-gradient-to-r from-[#FF9A5A] to-[#E34D32] opacity-80"
+          />
           <div className="flex items-baseline justify-between gap-4">
             <div>
-              <h2 className="font-serif italic text-[28px] leading-tight text-on-surface">
+              <h2 className="font-serif italic text-[30px] leading-tight text-on-surface">
                 Weekly activity
               </h2>
               <p className="font-body text-[12.5px] text-on-surface-variant">
                 Completed reps over the past 7 days
               </p>
             </div>
-            <span className="font-mono text-[12px] font-semibold text-coral tabular-nums">
+            <span className="px-3 py-1 rounded-full bg-[#FBE8DF] dark:bg-[#E34D32]/20 font-mono text-[11.5px] font-semibold text-[#C83A21] dark:text-[#FF9A66] tabular-nums">
               {stats.weeklyReps} reps
             </span>
           </div>
@@ -249,7 +263,7 @@ export const HomeDashboardPage: React.FC = () => {
           <div className="grid grid-cols-7 gap-3 items-end h-32 pt-2">
             {stats.days.map((day, idx) => {
               const heightPct =
-                day.reps > 0 ? Math.max(20, Math.round((day.reps / stats.maxReps) * 100)) : 10;
+                day.reps > 0 ? Math.max(20, Math.round((day.reps / stats.maxReps) * 100)) : 12;
               return (
                 <div
                   key={`${day.label}-${idx}`}
@@ -260,7 +274,7 @@ export const HomeDashboardPage: React.FC = () => {
                       className={`w-full rounded-full transition-all duration-500 ${
                         day.isActive
                           ? 'bg-gradient-to-t from-[#E34D32] to-[#FF9A62] shadow-[0_4px_12px_-4px_rgba(227,77,50,0.45)]'
-                          : 'bg-ink/10'
+                          : 'bg-[#E8DFD5] dark:bg-white/10'
                       }`}
                       style={{ height: `${heightPct}%` }}
                       title={`${day.reps} reps`}
@@ -268,7 +282,7 @@ export const HomeDashboardPage: React.FC = () => {
                   </div>
                   <span
                     className={`font-mono text-[11px] ${
-                      day.isActive ? 'text-on-surface font-semibold' : 'text-on-surface-variant/75'
+                      day.isActive ? 'text-on-surface font-semibold' : 'text-on-surface-variant/80'
                     }`}
                   >
                     {day.label}
@@ -280,17 +294,21 @@ export const HomeDashboardPage: React.FC = () => {
         </article>
 
         {/* Form Trend */}
-        <article className="lg:col-span-5 rounded-[28px] bg-white/48 backdrop-blur-2xl border border-white/75 p-6 sm:p-7 flex flex-col justify-between gap-5 shadow-[0_16px_42px_-22px_rgba(20,16,14,0.1),inset_0_1px_0_rgba(255,255,255,0.8)]">
+        <article className="lg:col-span-5 relative overflow-hidden rounded-[28px] bg-[#FCF9F4]/92 dark:bg-[#1A181F]/92 backdrop-blur-xl border border-[#E6DCD2] dark:border-white/12 p-6 sm:p-7 flex flex-col justify-between gap-5 shadow-[0_22px_50px_-24px_rgba(48,26,18,0.20),0_1px_0_rgba(255,255,255,0.9)_inset] dark:shadow-[0_24px_56px_-22px_rgba(0,0,0,0.68),0_1px_0_rgba(255,255,255,0.08)_inset]">
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute top-0 left-7 w-20 h-[2px] rounded-b-full bg-gradient-to-r from-[#E34D32] to-[#C8375B] opacity-80"
+          />
           <div className="flex items-baseline justify-between gap-4">
             <div>
-              <h2 className="font-serif italic text-[28px] leading-tight text-on-surface">
+              <h2 className="font-serif italic text-[30px] leading-tight text-on-surface">
                 Form trend
               </h2>
               <p className="font-body text-[12.5px] text-on-surface-variant">
                 Posture score progression
               </p>
             </div>
-            <span className="font-mono text-[12px] font-semibold text-coral tabular-nums">
+            <span className="px-3 py-1 rounded-full bg-[#FBE8DF] dark:bg-[#E34D32]/20 font-mono text-[11.5px] font-semibold text-[#C83A21] dark:text-[#FF9A66] tabular-nums">
               {stats.avgScore > 0 ? `${stats.avgScore} avg` : '—'}
             </span>
           </div>
@@ -304,7 +322,7 @@ export const HomeDashboardPage: React.FC = () => {
             >
               <defs>
                 <linearGradient id="trendAreaFill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#E34D32" stopOpacity="0.28" />
+                  <stop offset="0%" stopColor="#E34D32" stopOpacity="0.32" />
                   <stop offset="100%" stopColor="#E34D32" stopOpacity="0" />
                 </linearGradient>
               </defs>
@@ -314,7 +332,7 @@ export const HomeDashboardPage: React.FC = () => {
                 x2="268"
                 y2="92"
                 stroke="currentColor"
-                strokeOpacity="0.12"
+                strokeOpacity="0.14"
                 strokeWidth="1"
               />
               {stats.areaPath && <path d={stats.areaPath} fill="url(#trendAreaFill)" />}
@@ -329,8 +347,8 @@ export const HomeDashboardPage: React.FC = () => {
               />
             </svg>
           ) : (
-            <div className="py-5 border-y border-ink/10 flex flex-col gap-1">
-              <p className="font-serif italic text-[20px] leading-snug text-on-surface/85">
+            <div className="p-4 rounded-2xl bg-[#F4ECE3] dark:bg-white/[0.05] border border-[#E6DCD2]/80 dark:border-white/10 flex flex-col gap-1">
+              <p className="font-serif italic text-[20px] leading-snug text-on-surface">
                 Your curve begins after session one.
               </p>
               <p className="font-body text-[12.5px] text-on-surface-variant">
@@ -349,7 +367,7 @@ export const HomeDashboardPage: React.FC = () => {
         </article>
       </section>
 
-      {/* Recent Sessions — Open Hairline Editorial Ledger */}
+      {/* Recent Sessions — Sculptural Porcelain-Ivory Ledger */}
       <section className="flex flex-col gap-4 pt-2 apple-enter apple-delay-3">
         <div className="flex items-baseline justify-between gap-4">
           <h2 className="font-serif italic text-[32px] leading-none text-on-surface">
@@ -365,7 +383,7 @@ export const HomeDashboardPage: React.FC = () => {
         </div>
 
         {recentSessions.length === 0 ? (
-          <div className="border-y border-ink/12 py-7 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+          <div className="rounded-[24px] bg-[#FCF9F4]/92 dark:bg-[#1A181F]/92 backdrop-blur-xl border border-[#E6DCD2] dark:border-white/12 p-6 sm:p-7 shadow-[0_18px_42px_-24px_rgba(48,26,18,0.18)] dark:shadow-[0_20px_48px_-22px_rgba(0,0,0,0.62)] flex flex-col sm:flex-row sm:items-center justify-between gap-5">
             <div className="flex flex-col gap-1">
               <p className="font-serif italic text-[24px] leading-snug text-on-surface">
                 No sessions saved yet.
@@ -386,7 +404,7 @@ export const HomeDashboardPage: React.FC = () => {
             </Link>
           </div>
         ) : (
-          <div className="flex flex-col divide-y divide-ink/10 border-y border-ink/12">
+          <div className="rounded-[24px] bg-[#FCF9F4]/92 dark:bg-[#1A181F]/92 backdrop-blur-xl border border-[#E6DCD2] dark:border-white/12 px-5 sm:px-6 divide-y divide-[#E6DCD2] dark:divide-white/10 shadow-[0_18px_42px_-24px_rgba(48,26,18,0.18)] dark:shadow-[0_20px_48px_-22px_rgba(0,0,0,0.62)]">
             {recentSessions.map((session) => (
               <Link
                 key={session.id}
