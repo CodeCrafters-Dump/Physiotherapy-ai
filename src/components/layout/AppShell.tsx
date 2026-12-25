@@ -114,11 +114,7 @@ export const AppShell: React.FC<AppShellProps> = ({
             : 'kaivalya-sidebar-glass--light border-white/80'
         }`}
       >
-        {/* Live animated fluted-glass vertical rib creases matching the Landing Page */}
-        <div
-          aria-hidden="true"
-          className="kaivalya-sidebar-ribs pointer-events-none absolute inset-0"
-        />
+        {/* Pure flowing gradient background — no dividing lines */}
 
         {/* Top: Logo + Wordmark (auto-reveals on hover) */}
         <div className="relative z-10 flex flex-col">
