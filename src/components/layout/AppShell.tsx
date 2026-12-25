@@ -22,8 +22,8 @@ const NAV_ITEMS = [
 ];
 
 const SIDEBAR_STORAGE_KEY = 'kaivalya_sidebar_expanded';
-const ROW_HEIGHT = 48; // px
-const ROW_GAP = 10; // px
+const ROW_HEIGHT = 42; // px
+const ROW_GAP = 6; // px
 const ROW_PITCH = ROW_HEIGHT + ROW_GAP;
 
 function getActiveIndex(pathname: string): number {
@@ -86,47 +86,38 @@ export const AppShell: React.FC<AppShellProps> = ({
   const activeIdx = getActiveIndex(location.pathname);
 
   return (
-    <div className="min-h-screen flex flex-col md:flex-row relative md:p-3 lg:p-4 md:gap-3.5">
+    <div className="min-h-screen flex flex-col md:flex-row relative">
       <FluidBackdrop />
 
-      {/* Desktop Sculptural Floating Capsule Sidebar */}
+      {/* Desktop Sleek Floating Frosted Glass Sidebar */}
       <aside
         aria-label="Sidebar"
-        className={`kaivalya-rail hidden md:flex md:flex-col md:justify-between sticky top-3 lg:top-4 h-[calc(100vh-1.5rem)] lg:h-[calc(100vh-2rem)] shrink-0 z-30 rounded-[34px] select-none transition-[width] duration-[460ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
-          expanded ? 'w-[238px]' : 'w-[74px]'
-        } ${isDark ? 'kaivalya-rail--dark' : 'kaivalya-rail--light'}`}
+        className={`hidden md:flex md:flex-col md:justify-between sticky top-4 h-[calc(100vh-2rem)] my-4 ml-4 shrink-0 z-30 rounded-[26px] border backdrop-blur-2xl select-none transition-[width] duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          expanded ? 'w-[216px]' : 'w-[64px]'
+        } ${
+          isDark
+            ? 'bg-[#15151A]/72 border-white/12 shadow-[0_20px_50px_-24px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.08)]'
+            : 'bg-white/62 border-white/85 shadow-[0_20px_50px_-26px_rgba(40,24,18,0.14),inset_0_1px_0_rgba(255,255,255,0.92)]'
+        }`}
       >
-        {/* Subtle luminous internal glass highlight along the left edge */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 rounded-[34px] overflow-hidden"
-        >
-          <div className="kaivalya-rail-sheen absolute -top-24 -left-16 w-48 h-48 rounded-full blur-3xl opacity-55" />
-          <div className="kaivalya-rail-edge absolute inset-y-6 left-[1px] w-px" />
-        </div>
-
-        {/* Top: Logo Orb + Collapse Chevron */}
-        <div className="relative z-10 flex flex-col">
-          <div
-            className={`flex items-center pt-5 pb-7 transition-all duration-300 ${
-              expanded ? 'px-4 justify-between' : 'px-0 justify-center'
-            }`}
-          >
+        {/* Top: Logo + Sleek Collapse Toggle */}
+        <div className="flex flex-col">
+          <div className="relative flex items-center h-[64px] px-[16px]">
             <Link
               to="/"
-              className="group inline-flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 rounded-full"
+              className="group inline-flex items-center gap-2.5 min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral rounded-full"
               title="Kaivalya Home"
             >
-              <span className="relative w-11 h-11 rounded-full flex items-center justify-center bg-white/18 border border-white/30 shadow-[0_8px_22px_-6px_rgba(0,0,0,0.28),inset_0_1px_1px_rgba(255,255,255,0.45)] backdrop-blur-md transition-transform duration-300 group-hover:scale-105 shrink-0">
-                <KaivalyaMark className="w-7 h-7" />
-              </span>
+              <KaivalyaMark className="w-[30px] h-[30px] shrink-0 transition-transform duration-300 group-hover:scale-105" />
               <span
-                className={`overflow-hidden whitespace-nowrap transition-all duration-300 ${
-                  expanded ? 'w-[100px] opacity-100 translate-x-0' : 'w-0 opacity-0 -translate-x-2 pointer-events-none'
+                className={`overflow-hidden whitespace-nowrap transition-all duration-[280ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  expanded
+                    ? 'opacity-100 translate-x-0 max-w-[110px]'
+                    : 'opacity-0 -translate-x-2 max-w-0 pointer-events-none'
                 }`}
               >
                 <span
-                  className="text-[20px] tracking-[0.02em] text-white leading-none"
+                  className="text-[19px] leading-none tracking-[0.02em] bg-gradient-to-r from-[#2D211D] via-[#E34D32] to-[#C8375B] dark:from-[#F7EFEA] dark:via-[#FF8E52] dark:to-[#E35D82] bg-clip-text text-transparent"
                   style={{ fontFamily: "'Samarkan', 'Cormorant Garamond', serif" }}
                 >
                   kaivalya
@@ -134,74 +125,55 @@ export const AppShell: React.FC<AppShellProps> = ({
               </span>
             </Link>
 
-            {expanded && (
-              <button
-                type="button"
-                onClick={() => setExpanded(false)}
-                aria-label="Collapse sidebar"
-                title="Collapse sidebar"
-                className="w-7 h-7 rounded-full flex items-center justify-center bg-white/18 hover:bg-white/30 border border-white/25 text-white transition-all duration-200 cursor-pointer shrink-0 active:scale-90"
-              >
-                <MaterialIcon name="chevron_left" className="text-[18px]" />
-              </button>
-            )}
+            {/* Edge-mounted subtle floating collapse knob */}
+            <button
+              type="button"
+              onClick={() => setExpanded((prev) => !prev)}
+              aria-label={expanded ? 'Collapse sidebar' : 'Expand sidebar'}
+              title={expanded ? 'Collapse sidebar' : 'Expand sidebar'}
+              className={`absolute -right-[11px] top-1/2 -translate-y-1/2 w-[22px] h-[22px] rounded-full flex items-center justify-center border shadow-sm transition-all duration-300 cursor-pointer hover:scale-110 active:scale-95 ${
+                isDark
+                  ? 'bg-[#202027] border-white/18 text-white/80 hover:text-white hover:border-[#FF8E52]/60'
+                  : 'bg-white border-ink/12 text-on-surface-variant hover:text-coral hover:border-coral/40'
+              }`}
+            >
+              <MaterialIcon
+                name="chevron_left"
+                className={`text-[14px] transition-transform duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  expanded ? 'rotate-0' : 'rotate-180'
+                }`}
+              />
+            </button>
           </div>
 
-          {/* Expand chevron when collapsed (sits cleanly beneath logo orb) */}
-          {!expanded && (
-            <div className="flex justify-center -mt-3 mb-4">
-              <button
-                type="button"
-                onClick={() => setExpanded(true)}
-                aria-label="Expand sidebar"
-                title="Expand sidebar"
-                className="w-7 h-7 rounded-full flex items-center justify-center bg-white/18 hover:bg-white/32 border border-white/25 text-white transition-all duration-200 cursor-pointer active:scale-90"
-              >
-                <MaterialIcon name="chevron_right" className="text-[18px]" />
-              </button>
-            </div>
-          )}
+          <div
+            className={`mx-3 h-px mb-3 ${
+              isDark ? 'bg-white/10' : 'bg-ink/[0.07]'
+            }`}
+          />
 
-          {/* Middle: Liquid Sliding Scooped Active Pill Nav */}
+          {/* Navigation Stack with Pure GPU Sliding Active Pill */}
           <nav
             aria-label="App navigation"
-            className={`relative flex flex-col ${expanded ? 'pl-3' : 'items-center'}`}
+            className="relative flex flex-col px-[11px]"
             style={{ gap: `${ROW_GAP}px` }}
           >
-            {/* Persistent Sliding Liquid Active Indicator */}
-            <div
+            {/* Single Smooth GPU-Sliding Active Pill */}
+            <span
               aria-hidden="true"
-              className={`kaivalya-liquid-pill pointer-events-none absolute top-0 transition-all duration-[440ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                expanded
-                  ? 'left-3 right-0 rounded-l-full rounded-r-none'
-                  : 'left-1/2 -translate-x-1/2 w-12 rounded-full'
+              className={`pointer-events-none absolute top-0 left-[11px] right-[11px] rounded-[14px] transition-transform duration-[340ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                isDark
+                  ? 'bg-white/[0.11] border border-white/[0.14] shadow-[0_6px_18px_-8px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.12)]'
+                  : 'bg-white/95 border border-[#FF9A62]/35 shadow-[0_8px_20px_-10px_rgba(227,77,50,0.32),inset_0_1px_0_#FFFFFF]'
               }`}
               style={{
                 height: `${ROW_HEIGHT}px`,
-                transform: expanded
-                  ? `translate3d(0, ${activeIdx * ROW_PITCH}px, 0)`
-                  : `translate3d(-50%, ${activeIdx * ROW_PITCH}px, 0)`,
+                transform: `translate3d(0, ${activeIdx * ROW_PITCH}px, 0)`,
               }}
             >
-              {/* Top-right concave liquid corner scoop */}
-              <svg
-                viewBox="0 0 22 22"
-                className={`kaivalya-scoop-svg absolute -top-[21px] right-0 w-[22px] h-[22px] transition-opacity duration-300 ${
-                  expanded ? 'opacity-100' : 'opacity-0'
-                }`}
-              >
-                <path d="M22 0 L22 22 L0 22 C12.15 22 22 12.15 22 0 Z" />
-              </svg>
-              {/* Bottom-right concave liquid corner scoop */}
-              <svg
-                viewBox="0 0 22 22"
-                className={`kaivalya-scoop-svg absolute -bottom-[21px] right-0 w-[22px] h-[22px] transition-opacity duration-300 ${
-                  expanded ? 'opacity-100' : 'opacity-0'
-                }`}
-              >
-                <path d="M22 22 L22 0 L0 0 C12.15 0 22 9.85 22 22 Z" />
-              </svg>
-            </div>
+              {/* Delicate glowing coral accent filament on the active pill */}
+              <span className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-[18px] rounded-r-full bg-gradient-to-b from-[#FF8E52] to-[#D94537]" />
+            </span>
 
             {NAV_ITEMS.map((item, idx) => {
               const isActive = idx === activeIdx;
@@ -209,45 +181,47 @@ export const AppShell: React.FC<AppShellProps> = ({
                 <NavLink
                   key={item.to}
                   to={item.to}
-                  title={!expanded ? item.label : undefined}
-                  className={`group relative z-10 flex items-center rounded-full transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 ${
-                    expanded ? 'w-full pl-1.5 pr-4 gap-3' : 'w-12 justify-center'
+                  className={`group relative z-10 flex items-center rounded-[14px] pl-[11px] pr-2 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral ${
+                    isActive
+                      ? isDark
+                        ? 'text-white'
+                        : 'text-[#181412]'
+                      : isDark
+                        ? 'text-white/60 hover:text-white/95 hover:bg-white/[0.05]'
+                        : 'text-on-surface-variant hover:text-on-surface hover:bg-ink/[0.035]'
                   }`}
                   style={{ height: `${ROW_HEIGHT}px` }}
                 >
-                  {/* Circular Icon Well */}
-                  <span
-                    className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition-all duration-300 ${
+                  <MaterialIcon
+                    name={item.icon}
+                    className={`text-[20px] shrink-0 transition-all duration-250 ${
                       isActive
-                        ? isDark
-                          ? 'bg-[#2C2428] text-[#FF9266] shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]'
-                          : 'bg-white text-[#1C1412] shadow-[0_3px_10px_-3px_rgba(227,77,50,0.3)]'
-                        : 'bg-white/14 text-white/90 group-hover:bg-white/24 group-hover:text-white group-hover:scale-105'
+                        ? 'text-coral'
+                        : 'group-hover:scale-105'
+                    }`}
+                  />
+
+                  <span
+                    className={`ml-3 font-label text-[13.5px] whitespace-nowrap overflow-hidden transition-all duration-[260ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                      isActive ? 'font-semibold' : 'font-medium'
+                    } ${
+                      expanded
+                        ? 'opacity-100 translate-x-0 max-w-[130px]'
+                        : 'opacity-0 -translate-x-1.5 max-w-0 pointer-events-none'
                     }`}
                   >
-                    <MaterialIcon name={item.icon} className="text-[20px]" />
+                    {item.label}
                   </span>
 
-                  {/* Label (visible when expanded) */}
-                  {expanded && (
-                    <span
-                      className={`font-label text-[14px] whitespace-nowrap transition-all duration-300 ${
-                        isActive
-                          ? isDark
-                            ? 'font-semibold text-[#F4F2ED]'
-                            : 'font-semibold text-[#1A1311]'
-                          : 'font-medium text-white/90 group-hover:text-white group-hover:translate-x-0.5'
-                      }`}
-                    >
-                      {item.label}
-                    </span>
-                  )}
-
-                  {/* Floating Tooltip Pill when Collapsed */}
+                  {/* Clean Floating Tooltip when Collapsed */}
                   {!expanded && (
                     <span
                       role="tooltip"
-                      className="pointer-events-none absolute left-[62px] px-3 py-1.5 rounded-full text-[12px] font-label font-medium whitespace-nowrap opacity-0 -translate-x-1.5 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200 bg-[#1A1516]/95 text-white border border-white/15 shadow-lg z-50"
+                      className={`pointer-events-none absolute left-[54px] px-2.5 py-1 rounded-full text-[12px] font-label font-medium whitespace-nowrap opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-180 border shadow-md z-50 ${
+                        isDark
+                          ? 'bg-[#1D1D24]/95 text-white border-white/15'
+                          : 'bg-[#181412]/92 text-white border-white/10'
+                      }`}
                     >
                       {item.label}
                     </span>
@@ -258,16 +232,18 @@ export const AppShell: React.FC<AppShellProps> = ({
           </nav>
         </div>
 
-        {/* Bottom: ThemeSwitch + Profile Capsule */}
-        <div
-          className={`relative z-10 flex flex-col gap-3 pb-4 pt-3 ${
-            expanded ? 'px-3.5' : 'items-center px-2'
-          }`}
-        >
+        {/* Bottom: Clean Theme Toggle + Profile Row */}
+        <div className="flex flex-col gap-2.5 p-2.5">
           {expanded && (
-            <div className="flex items-center justify-between px-2 py-1.5 rounded-2xl bg-white/10 border border-white/15">
-              <span className="font-label text-[12px] font-medium text-white/85">
-                {isDark ? 'Dark mode' : 'Light mode'}
+            <div
+              className={`flex items-center justify-between px-2.5 py-1.5 rounded-[14px] border transition-opacity duration-300 ${
+                isDark
+                  ? 'bg-white/[0.04] border-white/10'
+                  : 'bg-white/45 border-ink/[0.06]'
+              }`}
+            >
+              <span className="font-label text-[12px] font-medium text-on-surface-variant">
+                {isDark ? 'Dark' : 'Light'}
               </span>
               <ThemeSwitch />
             </div>
@@ -276,19 +252,23 @@ export const AppShell: React.FC<AppShellProps> = ({
           <Link
             to="/settings"
             title={!expanded ? `${settings.displayName} · ${streak}d streak` : undefined}
-            className={`group flex items-center rounded-full bg-white/12 hover:bg-white/22 border border-white/20 transition-all duration-300 ${
-              expanded ? 'gap-2.5 p-1.5 pr-3' : 'p-1 justify-center'
+            className={`group flex items-center rounded-[14px] p-1.5 transition-colors duration-200 ${
+              expanded ? 'gap-2.5' : 'justify-center'
+            } ${
+              isDark
+                ? 'hover:bg-white/[0.06]'
+                : 'hover:bg-ink/[0.04]'
             }`}
           >
-            <span className="w-9 h-9 rounded-full bg-white/90 text-[#1C1412] flex items-center justify-center font-label text-[12.5px] font-bold shrink-0 shadow-sm transition-transform duration-300 group-hover:scale-105">
+            <span className="w-8 h-8 rounded-full bg-gradient-to-br from-[#2B2421] to-[#141210] dark:from-[#F4F2ED] dark:to-[#DDD7CE] text-white dark:text-[#141210] flex items-center justify-center font-label text-[11.5px] font-bold shrink-0 shadow-sm transition-transform duration-200 group-hover:scale-105">
               {initials}
             </span>
             {expanded && (
               <div className="flex flex-col min-w-0">
-                <span className="font-label text-[12.5px] font-semibold text-white truncate">
+                <span className="font-label text-[12.5px] font-semibold text-on-surface truncate">
                   {settings.displayName}
                 </span>
-                <span className="font-body text-[11px] text-white/75 truncate">
+                <span className="font-body text-[11px] text-on-surface-variant truncate">
                   {streak > 0 ? `${streak} day streak` : 'Start your streak'}
                 </span>
               </div>
@@ -297,14 +277,12 @@ export const AppShell: React.FC<AppShellProps> = ({
         </div>
       </aside>
 
-      {/* Main Content Surface (seamless visual continuation of the liquid active tab!) */}
-      <div className="kaivalya-content-surface flex-1 min-w-0 md:rounded-[32px] md:border md:border-white/70 dark:md:border-white/10 md:backdrop-blur-2xl flex flex-col">
-        <main
-          className={`flex-1 px-gutter-md md:px-gutter-xl py-gutter-lg md:py-gutter-xl pb-28 md:pb-gutter-xl ${maxWidthClass} w-full mx-auto flex flex-col gap-gutter-lg`}
-        >
-          {children}
-        </main>
-      </div>
+      {/* Main Content (breathes openly over the live fluted-glass backdrop) */}
+      <main
+        className={`flex-1 min-w-0 px-gutter-md md:px-gutter-xl py-gutter-lg md:py-gutter-xl pb-28 md:pb-gutter-xl ${maxWidthClass} w-full mx-auto flex flex-col gap-gutter-lg`}
+      >
+        {children}
+      </main>
 
       {/* Mobile Floating Frosted Bottom Capsule Nav */}
       <nav
@@ -317,7 +295,7 @@ export const AppShell: React.FC<AppShellProps> = ({
             <NavLink
               key={item.to}
               to={item.to}
-              className={`relative flex flex-col items-center justify-center gap-0.5 py-1 rounded-full transition-all duration-300 ${
+              className={`relative flex flex-col items-center justify-center gap-0.5 py-1 rounded-full transition-colors duration-200 ${
                 isActive
                   ? 'text-primary dark:text-[#FF8E63]'
                   : 'text-on-surface-variant'
