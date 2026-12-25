@@ -272,7 +272,7 @@ export const AppShell: React.FC<AppShellProps> = ({
 
       {/* Main Content */}
       <main
-        className={`flex-1 min-w-0 px-gutter-md md:px-gutter-xl py-gutter-lg md:py-gutter-xl pb-28 md:pb-gutter-xl ${maxWidthClass} w-full mx-auto flex flex-col gap-gutter-lg`}
+        className={`flex-1 min-w-0 px-gutter-md md:px-gutter-xl py-4 md:py-5 pb-28 md:pb-5 ${maxWidthClass} w-full mx-auto flex flex-col gap-4`}
       >
         {children}
       </main>
