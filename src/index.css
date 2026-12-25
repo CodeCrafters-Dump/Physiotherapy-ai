@@ -1675,3 +1675,49 @@ html.dark .hover\:bg-surface-container-low:hover {
   background-size: 220% 220%;
   animation: sidebarFluidShift 12s ease-in-out infinite;
 }
+
+/* Living Chromatic Tinted Dashboard Cards — shifts gently with the sunset backdrop */
+.kaivalya-tinted-card {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 224, 200, 0.84) 0%,
+    rgba(252, 205, 194, 0.78) 42%,
+    rgba(246, 208, 218, 0.80) 76%,
+    rgba(255, 232, 214, 0.86) 100%
+  );
+  background-size: 220% 220%;
+  animation: sidebarFluidShift 14s ease-in-out infinite;
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  box-shadow:
+    0 22px 50px -24px rgba(176, 66, 52, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.kaivalya-tinted-card--alt {
+  animation-delay: -5s;
+}
+
+.kaivalya-tinted-card--deep {
+  animation-delay: -9s;
+}
+
+html.dark .kaivalya-tinted-card {
+  background: linear-gradient(
+    145deg,
+    rgba(62, 34, 34, 0.86) 0%,
+    rgba(74, 34, 46, 0.82) 45%,
+    rgba(38, 26, 38, 0.88) 78%,
+    rgba(24, 22, 30, 0.92) 100%
+  );
+  background-size: 220% 220%;
+  border: 1px solid rgba(255, 168, 128, 0.16);
+  box-shadow:
+    0 24px 56px -22px rgba(0, 0, 0, 0.7),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kaivalya-tinted-card {
+    animation: none !important;
+  }
+}

@@ -176,8 +176,8 @@ export const HomeDashboardPage: React.FC = () => {
           </div>
         </article>
 
-        {/* Right: Sculptural Porcelain-Ivory Daily Rhythm Card */}
-        <article className="lg:col-span-4 relative overflow-hidden rounded-[28px] bg-[#FCF9F4]/92 dark:bg-[#1A181F]/92 backdrop-blur-xl border border-[#E6DCD2] dark:border-white/12 p-6 sm:p-7 flex flex-col justify-between gap-6 shadow-[0_22px_50px_-24px_rgba(48,26,18,0.22),0_1px_0_rgba(255,255,255,0.9)_inset] dark:shadow-[0_24px_56px_-22px_rgba(0,0,0,0.68),0_1px_0_rgba(255,255,255,0.08)_inset]">
+        {/* Right: Living Chromatic Tinted Daily Rhythm Card */}
+        <article className="lg:col-span-4 kaivalya-tinted-card relative overflow-hidden rounded-[28px] backdrop-blur-2xl p-6 sm:p-7 flex flex-col justify-between gap-6">
           {/* Subtle top signature sunset-coral hairline */}
           <span
             aria-hidden="true"
@@ -241,7 +241,7 @@ export const HomeDashboardPage: React.FC = () => {
       {/* Insights Row — Sculptural Porcelain-Ivory & Smoked Velvet Cards */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch apple-enter apple-delay-2">
         {/* Weekly Activity */}
-        <article className="lg:col-span-7 relative overflow-hidden rounded-[28px] bg-[#FCF9F4]/92 dark:bg-[#1A181F]/92 backdrop-blur-xl border border-[#E6DCD2] dark:border-white/12 p-6 sm:p-7 flex flex-col justify-between gap-6 shadow-[0_22px_50px_-24px_rgba(48,26,18,0.20),0_1px_0_rgba(255,255,255,0.9)_inset] dark:shadow-[0_24px_56px_-22px_rgba(0,0,0,0.68),0_1px_0_rgba(255,255,255,0.08)_inset]">
+        <article className="lg:col-span-7 kaivalya-tinted-card kaivalya-tinted-card--alt relative overflow-hidden rounded-[28px] backdrop-blur-2xl p-6 sm:p-7 flex flex-col justify-between gap-6">
           <span
             aria-hidden="true"
             className="pointer-events-none absolute top-0 left-7 w-20 h-[2px] rounded-b-full bg-gradient-to-r from-[#FF9A5A] to-[#E34D32] opacity-80"
@@ -294,7 +294,7 @@ export const HomeDashboardPage: React.FC = () => {
         </article>
 
         {/* Form Trend */}
-        <article className="lg:col-span-5 relative overflow-hidden rounded-[28px] bg-[#FCF9F4]/92 dark:bg-[#1A181F]/92 backdrop-blur-xl border border-[#E6DCD2] dark:border-white/12 p-6 sm:p-7 flex flex-col justify-between gap-5 shadow-[0_22px_50px_-24px_rgba(48,26,18,0.20),0_1px_0_rgba(255,255,255,0.9)_inset] dark:shadow-[0_24px_56px_-22px_rgba(0,0,0,0.68),0_1px_0_rgba(255,255,255,0.08)_inset]">
+        <article className="lg:col-span-5 kaivalya-tinted-card kaivalya-tinted-card--deep relative overflow-hidden rounded-[28px] backdrop-blur-2xl p-6 sm:p-7 flex flex-col justify-between gap-5">
           <span
             aria-hidden="true"
             className="pointer-events-none absolute top-0 left-7 w-20 h-[2px] rounded-b-full bg-gradient-to-r from-[#E34D32] to-[#C8375B] opacity-80"
@@ -383,7 +383,7 @@ export const HomeDashboardPage: React.FC = () => {
         </div>
 
         {recentSessions.length === 0 ? (
-          <div className="rounded-[24px] bg-[#FCF9F4]/92 dark:bg-[#1A181F]/92 backdrop-blur-xl border border-[#E6DCD2] dark:border-white/12 p-6 sm:p-7 shadow-[0_18px_42px_-24px_rgba(48,26,18,0.18)] dark:shadow-[0_20px_48px_-22px_rgba(0,0,0,0.62)] flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+          <div className="kaivalya-tinted-card rounded-[24px] backdrop-blur-2xl p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
             <div className="flex flex-col gap-1">
               <p className="font-serif italic text-[24px] leading-snug text-on-surface">
                 No sessions saved yet.
@@ -404,7 +404,7 @@ export const HomeDashboardPage: React.FC = () => {
             </Link>
           </div>
         ) : (
-          <div className="rounded-[24px] bg-[#FCF9F4]/92 dark:bg-[#1A181F]/92 backdrop-blur-xl border border-[#E6DCD2] dark:border-white/12 px-5 sm:px-6 divide-y divide-[#E6DCD2] dark:divide-white/10 shadow-[0_18px_42px_-24px_rgba(48,26,18,0.18)] dark:shadow-[0_20px_48px_-22px_rgba(0,0,0,0.62)]">
+          <div className="kaivalya-tinted-card rounded-[24px] backdrop-blur-2xl px-5 sm:px-6 divide-y divide-[#D9B8AE]/45 dark:divide-white/10">
             {recentSessions.map((session) => (
               <Link
                 key={session.id}
