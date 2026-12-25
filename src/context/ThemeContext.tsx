@@ -17,6 +17,18 @@ interface ThemeContextValue {
 const STORAGE_KEY = 'kaivalya-theme';
 const SLAT_COUNT = 14;
 
+const DARK_WHISPERS = [
+  'Rest in stillness.',
+  'Quiet the glare.',
+  'Move in the quiet.',
+];
+
+const LIGHT_WHISPERS = [
+  'Welcome the warmth.',
+  'Return to clarity.',
+  'Breathe into light.',
+];
+
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 function getInitialTheme(): ThemeMode {
@@ -34,6 +46,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [theme, setThemeState] = useState<ThemeMode>(getInitialTheme);
   const transitionTimerRef = useRef<number | null>(null);
   const cleanupTimerRef = useRef<number | null>(null);
+  const whisperIdxRef = useRef<number>(0);
 
   const applyThemeToDom = useCallback((mode: ThemeMode) => {
     const root = document.documentElement;
@@ -102,25 +115,49 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         const slat = document.createElement('div');
         slat.className = 'fluted-shutter-slat';
         const dist = Math.abs(i - originIdx);
-        // Alternating gentle top/bottom rhythm with staggered cascade from the toggle
-        const delayMs = dist * 22;
+        // Slower, luxurious alternating cascade radiating from the toggle column
+        const delayMs = dist * 34;
         slat.style.setProperty('--slat-delay', `${delayMs}ms`);
         slat.style.setProperty('--slat-dir', i % 2 === 0 ? 'top' : 'bottom');
         overlay.appendChild(slat);
       }
 
+      // Centered poetic editorial whisper revealed softly while the fluted glass veils the screen
+      const phrases = next === 'dark' ? DARK_WHISPERS : LIGHT_WHISPERS;
+      const line = phrases[whisperIdxRef.current % phrases.length];
+      whisperIdxRef.current += 1;
+
+      const caption = document.createElement('div');
+      caption.className = 'fluted-shutter-caption';
+
+      const mark = document.createElement('span');
+      mark.className = 'fluted-shutter-mark';
+      mark.textContent = 'कैवल्य';
+
+      const phrase = document.createElement('p');
+      phrase.className = 'fluted-shutter-phrase';
+      phrase.textContent = line;
+
+      const rule = document.createElement('span');
+      rule.className = 'fluted-shutter-rule';
+
+      caption.appendChild(mark);
+      caption.appendChild(phrase);
+      caption.appendChild(rule);
+      overlay.appendChild(caption);
+
       document.body.appendChild(overlay);
 
-      // Swap theme seamlessly at the peak moment while all glass slats cover the viewport
+      // Swap theme seamlessly at the exact midpoint while all glass slats cover the viewport
       transitionTimerRef.current = window.setTimeout(() => {
         applyThemeToDom(next);
         setThemeState(next);
-      }, 390);
+      }, 780);
 
       // Remove overlay cleanly after the final slat finishes retracting
       cleanupTimerRef.current = window.setTimeout(() => {
         overlay.remove();
-      }, 1060);
+      }, 1980);
     },
     [theme, applyThemeToDom],
   );

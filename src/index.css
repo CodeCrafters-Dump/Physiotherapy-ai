@@ -1299,7 +1299,7 @@ html.dark .hover\:bg-surface-container-low:hover {
   transform: scaleY(0);
   transform-origin: var(--slat-dir, top) center;
   will-change: transform, opacity;
-  animation: flutedShutterCycle 760ms cubic-bezier(0.65, 0, 0.35, 1) var(--slat-delay, 0ms) both;
+  animation: flutedShutterCycle 1520ms cubic-bezier(0.65, 0, 0.35, 1) var(--slat-delay, 0ms) both;
 }
 
 .fluted-shutter-slat::before {
@@ -1365,16 +1365,135 @@ html.dark .hover\:bg-surface-container-low:hover {
     transform: scaleY(0);
     opacity: 0.45;
   }
-  38% {
+  28% {
     transform: scaleY(1);
     opacity: 1;
   }
-  58% {
+  72% {
     transform: scaleY(1);
     opacity: 1;
   }
   100% {
     transform: scaleY(0);
+    opacity: 0;
+  }
+}
+
+.fluted-shutter-caption {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  padding: 0 1.5rem;
+  text-align: center;
+  pointer-events: none;
+  animation: flutedCaptionReveal 1480ms cubic-bezier(0.16, 1, 0.3, 1) 180ms both;
+}
+
+.fluted-shutter-mark {
+  font-family: 'Noto Serif Devanagari', serif;
+  font-size: clamp(1rem, 2.2vw, 1.25rem);
+  letter-spacing: 0.28em;
+  opacity: 0.85;
+}
+
+.fluted-shutter-phrase {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(2rem, 5.2vw, 3.6rem);
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+
+.fluted-shutter-rule {
+  display: block;
+  height: 1px;
+  width: clamp(80px, 16vw, 150px);
+  margin-top: 0.35rem;
+  transform-origin: center;
+  animation: flutedRuleSweep 1100ms cubic-bezier(0.16, 1, 0.3, 1) 300ms both;
+}
+
+.fluted-shutter--to-dark .fluted-shutter-mark {
+  color: rgba(168, 188, 255, 0.9);
+}
+
+.fluted-shutter--to-dark .fluted-shutter-phrase {
+  color: #F4F2ED;
+  text-shadow: 0 0 36px rgba(130, 152, 255, 0.32);
+}
+
+.fluted-shutter--to-dark .fluted-shutter-rule {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(168, 188, 255, 0.92) 50%,
+    transparent 100%
+  );
+}
+
+.fluted-shutter--to-light .fluted-shutter-mark {
+  color: #E34D32;
+}
+
+.fluted-shutter--to-light .fluted-shutter-phrase {
+  color: #1A1614;
+  text-shadow: 0 0 36px rgba(255, 162, 86, 0.28);
+}
+
+.fluted-shutter--to-light .fluted-shutter-rule {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(227, 77, 50, 0.88) 50%,
+    transparent 100%
+  );
+}
+
+@keyframes flutedCaptionReveal {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+    filter: blur(6px);
+  }
+  26% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    filter: blur(0px);
+  }
+  70% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    filter: blur(0px);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -14px, 0);
+    filter: blur(5px);
+  }
+}
+
+@keyframes flutedRuleSweep {
+  0% {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+  35% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  75% {
+    transform: scaleX(1);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scaleX(0);
     opacity: 0;
   }
 }
