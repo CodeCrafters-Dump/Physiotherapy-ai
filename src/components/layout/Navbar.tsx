@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useApp } from '../../context/AppContext';
+import { getInitials } from '../../services/storage/sessionRepository';
 import { MaterialIcon } from '../ui/MaterialIcon';
 import { KaivalyaLogo } from '../ui/KaivalyaLogo';
 import { ThemeSwitch } from '../ui/ThemeSwitch';
@@ -18,8 +20,10 @@ const NAV_ITEMS: NavItem[] = [
 ];
 
 export const Navbar: React.FC = () => {
+  const { user, settings, authLoading } = useApp();
   const [scrolled, setScrolled] = useState(false);
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
+  const initials = getInitials(settings.displayName || user?.email || 'U');
   const [pillStyle, setPillStyle] = useState<{ left: number; width: number; opacity: number }>({
     left: 0,
     width: 0,
@@ -147,25 +151,42 @@ export const Navbar: React.FC = () => {
               </div>
             </nav>
 
-            {/* Zone 3: Theme Switch + Minimal Action Pill */}
-            <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+            {/* Zone 3: Theme Switch + Auth-Aware Action */}
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
               <ThemeSwitch />
-              <Link
-                to="/sign-in"
-                className="inline-flex items-center justify-center px-2 sm:px-3.5 py-1.5 rounded-full text-[12px] sm:text-[13px] font-medium text-on-surface-variant hover:text-on-surface hover:bg-white/50 dark:hover:bg-white/10 transition-colors duration-200 whitespace-nowrap"
-              >
-                Sign in
-              </Link>
-              <Link
-                to="/dashboard"
-                className="group inline-flex items-center justify-center gap-1 sm:gap-1.5 px-2.5 sm:px-5 py-1.5 sm:py-2 rounded-full liquid-glass-primary shrink-0 whitespace-nowrap"
-              >
-                <span className="font-label text-[12px] sm:text-[13px] font-semibold">Start</span>
-                <MaterialIcon
-                  name="arrow_forward"
-                  className="text-[13px] sm:text-[15px] transition-transform duration-300 group-hover:translate-x-0.5"
-                />
-              </Link>
+              {authLoading ? null : user ? (
+                <>
+                  <Link
+                    to="/settings"
+                    aria-label="Profile and settings"
+                    title={settings.displayName || user.email || 'Profile'}
+                    className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-gradient-to-br from-[#FF8E52] via-[#E34D32] to-[#C8375B] text-white flex items-center justify-center font-label text-[11px] sm:text-[12px] font-bold shrink-0 shadow-[0_6px_16px_-6px_rgba(227,77,50,0.55)] ring-1 ring-white/50 dark:ring-white/20 transition-transform duration-200 hover:scale-105"
+                  >
+                    {initials}
+                  </Link>
+                  <Link
+                    to="/dashboard"
+                    className="group inline-flex items-center justify-center gap-1 sm:gap-1.5 px-3 sm:px-5 py-1.5 sm:py-2 rounded-full liquid-glass-primary shrink-0 whitespace-nowrap"
+                  >
+                    <span className="font-label text-[12px] sm:text-[13px] font-semibold">Start</span>
+                    <MaterialIcon
+                      name="arrow_forward"
+                      className="text-[13px] sm:text-[15px] transition-transform duration-300 group-hover:translate-x-0.5"
+                    />
+                  </Link>
+                </>
+              ) : (
+                <Link
+                  to="/sign-in"
+                  className="group inline-flex items-center justify-center gap-1 sm:gap-1.5 px-3.5 sm:px-5 py-1.5 sm:py-2 rounded-full liquid-glass-primary shrink-0 whitespace-nowrap"
+                >
+                  <span className="font-label text-[12px] sm:text-[13px] font-semibold">Sign in</span>
+                  <MaterialIcon
+                    name="arrow_forward"
+                    className="text-[13px] sm:text-[15px] transition-transform duration-300 group-hover:translate-x-0.5"
+                  />
+                </Link>
+              )}
             </div>
           </div>
         </div>
