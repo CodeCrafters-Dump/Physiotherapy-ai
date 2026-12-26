@@ -535,204 +535,170 @@ export const CameraSetupPage: React.FC = () => {
             </div>
           )}
 
-          {/* Floating Animated Horizontal Bottom Pill Dock (Desktop — inside camera stage) */}
+          {/* Static Clean Horizontal Bottom Pill Dock (Desktop — 2-color dark glass, zero lag) */}
           <div className="hidden md:flex absolute bottom-5 inset-x-5 justify-center z-30 pointer-events-none">
-            <div className="pointer-events-auto relative rounded-full p-[1px] overflow-hidden shadow-[0_22px_54px_-12px_rgba(0,0,0,0.68),0_0_0_1px_rgba(255,255,255,0.12)] apple-enter apple-delay-1">
-              {/* Animated orbiting shimmer rim */}
-              <div
-                aria-hidden="true"
-                className="navbar-shimmer-ring pointer-events-none absolute -inset-[2px] opacity-80"
-              />
-
-              {/* Frosted dark-glass horizontal pill containing ALL calibration aspects */}
-              <div className="relative rounded-full bg-[#151316]/82 backdrop-blur-2xl px-2.5 py-2 flex items-center gap-1">
-                {statusAspects.map((item, idx) => (
-                  <React.Fragment key={item.id}>
-                    <div
-                      className={`px-3.5 py-2 rounded-full flex items-center gap-2.5 transition-all duration-300 ${
-                        item.ok ? 'bg-white/[0.06]' : 'bg-transparent'
+            <div className="pointer-events-auto rounded-full bg-[#121113]/92 backdrop-blur-md border border-white/14 shadow-[0_18px_40px_-14px_rgba(0,0,0,0.72)] px-2.5 py-2 flex items-center gap-1">
+              {statusAspects.map((item, idx) => (
+                <React.Fragment key={item.id}>
+                  <div className="px-3.5 py-2 rounded-full flex items-center gap-2.5">
+                    <span
+                      className={`w-6 h-6 rounded-full flex items-center justify-center ${
+                        item.ok
+                          ? 'bg-[#54D38A]/18 text-[#54D38A]'
+                          : 'bg-white/10 text-white/70'
                       }`}
                     >
+                      <MaterialIcon name={item.icon} className="text-[14px]" />
+                    </span>
+                    <div className="flex flex-col leading-none">
+                      <span className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-white/55">
+                        {item.label}
+                      </span>
                       <span
-                        className={`relative w-6 h-6 rounded-full flex items-center justify-center transition-all duration-300 ${
-                          item.ok
-                            ? 'bg-[#54D38A]/18 text-[#54D38A]'
-                            : 'bg-coral/18 text-[#FF9369]'
+                        className={`font-label text-[12px] font-medium mt-0.5 whitespace-nowrap ${
+                          item.ok ? 'text-[#54D38A]' : 'text-white'
                         }`}
                       >
-                        <MaterialIcon name={item.icon} className="text-[14px]" />
-                        {!item.ok && (
-                          <span className="absolute inset-0 rounded-full border border-coral/50 animate-ping opacity-45" />
-                        )}
+                        {item.value}
                       </span>
-                      <div className="flex flex-col leading-none">
-                        <span className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-white/50">
-                          {item.label}
-                        </span>
-                        <span
-                          className={`font-label text-[12px] font-medium mt-0.5 transition-colors duration-300 whitespace-nowrap ${
-                            item.ok ? 'text-[#7BE6A8]' : 'text-white/90'
-                          }`}
-                        >
-                          {item.value}
-                        </span>
-                      </div>
                     </div>
-                    {idx < statusAspects.length - 1 && (
-                      <span className="w-px h-6 bg-white/10 shrink-0" aria-hidden="true" />
-                    )}
-                  </React.Fragment>
-                ))}
-
-                <span className="w-px h-6 bg-white/10 shrink-0 mx-1" aria-hidden="true" />
-
-                {/* Live Pose Confidence Meter inside the pill */}
-                <div className="px-3.5 py-2 flex flex-col gap-1.5 min-w-[132px]">
-                  <div className="flex items-center justify-between gap-2 leading-none">
-                    <span className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-white/50">
-                      Confidence
-                    </span>
-                    <span className="font-mono text-[11px] font-semibold tabular-nums text-white">
-                      {confidencePct}%
-                    </span>
                   </div>
-                  <div className="w-full h-[3px] rounded-full bg-white/15 overflow-hidden">
-                    <div
-                      className="h-full rounded-full transition-all duration-300 ease-out"
-                      style={{
-                        width: `${confidencePct}%`,
-                        background: checks.confidenceOk
-                          ? 'linear-gradient(90deg, #54D38A 0%, #2EB872 100%)'
-                          : 'linear-gradient(90deg, #FF9A5A 0%, #E34D32 62%, #C8375B 100%)',
-                      }}
-                    />
-                  </div>
+                  {idx < statusAspects.length - 1 && (
+                    <span className="w-px h-6 bg-white/12 shrink-0" aria-hidden="true" />
+                  )}
+                </React.Fragment>
+              ))}
+
+              <span className="w-px h-6 bg-white/12 shrink-0 mx-1" aria-hidden="true" />
+
+              {/* Live Pose Confidence Meter (clean static 2-color bar) */}
+              <div className="px-3.5 py-2 flex flex-col gap-1.5 min-w-[132px]">
+                <div className="flex items-center justify-between gap-2 leading-none">
+                  <span className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-white/55">
+                    Confidence
+                  </span>
+                  <span className="font-mono text-[11px] font-semibold tabular-nums text-white">
+                    {confidencePct}%
+                  </span>
                 </div>
+                <div className="w-full h-[3px] rounded-full bg-white/15 overflow-hidden">
+                  <div
+                    className={`h-full rounded-full transition-[width] duration-150 ${
+                      canStart ? 'bg-[#54D38A]' : 'bg-white/80'
+                    }`}
+                    style={{ width: `${confidencePct}%` }}
+                  />
+                </div>
+              </div>
 
-                <span className="w-px h-7 bg-white/12 shrink-0 mx-1" aria-hidden="true" />
+              <span className="w-px h-7 bg-white/14 shrink-0 mx-1" aria-hidden="true" />
 
-                {/* Demo secondary trigger */}
+              {/* Demo secondary trigger */}
+              <button
+                type="button"
+                onClick={() => launchTracking('demo')}
+                className="px-3.5 py-2.5 rounded-full font-label text-[12px] font-medium text-white/75 hover:text-white hover:bg-white/10 transition-colors cursor-pointer whitespace-nowrap"
+              >
+                Demo
+              </button>
+
+              {/* Primary Launch Button — ONLY visible when pose confidence > 90% for safety */}
+              {canStart ? (
                 <button
                   type="button"
-                  onClick={() => launchTracking('demo')}
-                  className="px-3.5 py-2.5 rounded-full font-label text-[12px] font-medium text-white/70 hover:text-white hover:bg-white/[0.08] transition-colors cursor-pointer whitespace-nowrap"
+                  onClick={() => launchTracking('camera')}
+                  className="group px-5 py-2.5 rounded-full inline-flex items-center gap-1.5 font-label text-[12.5px] font-semibold whitespace-nowrap bg-[#54D38A] text-[#0C2618] hover:bg-[#6BE09E] transition-colors cursor-pointer"
                 >
-                  Demo
+                  <span>Begin</span>
+                  <MaterialIcon
+                    name="arrow_forward"
+                    className="text-[15px] transition-transform duration-200 group-hover:translate-x-0.5"
+                  />
                 </button>
-
-                {/* Primary Launch Button — ONLY visible when pose confidence > 90% for safety */}
-                {canStart ? (
-                  <button
-                    type="button"
-                    onClick={() => launchTracking('camera')}
-                    className="group px-5 py-2.5 rounded-full inline-flex items-center gap-1.5 font-label text-[12.5px] font-semibold whitespace-nowrap bg-[#54D38A] text-[#0C2618] shadow-[0_0_24px_rgba(84,211,138,0.5)] hover:bg-[#6BE09E] transition-all duration-300 cursor-pointer apple-enter"
-                  >
-                    <span>Begin</span>
-                    <MaterialIcon
-                      name="arrow_forward"
-                      className="text-[15px] transition-transform duration-300 group-hover:translate-x-0.5"
-                    />
-                  </button>
-                ) : (
-                  <span className="px-4 py-2 rounded-full inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-white/55 bg-white/[0.06] border border-white/10 whitespace-nowrap select-none">
-                    <MaterialIcon name="lock" className="text-[13px] text-[#FF9369]" />
-                    <span>Need &gt;90%</span>
-                  </span>
-                )}
-              </div>
+              ) : (
+                <span className="px-4 py-2 rounded-full inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-white/65 bg-white/[0.07] border border-white/12 whitespace-nowrap select-none">
+                  <MaterialIcon name="lock" className="text-[13px] text-white/65" />
+                  <span>Need &gt;90%</span>
+                </span>
+              )}
             </div>
           </div>
         </section>
 
-        {/* Mobile Animated Bottom Pill Dock (compact, sits cleanly below camera stage) */}
-        <div className="md:hidden mt-3 apple-enter apple-delay-1">
-          <div className="relative rounded-[26px] p-[1px] overflow-hidden shadow-[0_20px_44px_-16px_rgba(0,0,0,0.5)]">
-            <div
-              aria-hidden="true"
-              className="navbar-shimmer-ring pointer-events-none absolute -inset-[2px] opacity-75"
-            />
-            <div
-              className={`relative rounded-[25px] backdrop-blur-2xl p-3.5 flex flex-col gap-3 ${
-                isDark ? 'bg-[#171418]/88' : 'bg-[#1C1818]/90'
-              }`}
-            >
-              {/* Status Aspect Strip */}
-              <div className="grid grid-cols-3 gap-2">
-                {statusAspects.map((item) => (
-                  <div
-                    key={item.id}
-                    className={`px-2.5 py-2 rounded-[14px] flex flex-col items-center text-center gap-1 transition-colors duration-300 ${
-                      item.ok ? 'bg-[#54D38A]/12' : 'bg-white/[0.05]'
+        {/* Mobile Static Clean Bottom Pill Dock (2-color dark glass, zero lag) */}
+        <div className="md:hidden mt-3">
+          <div className="rounded-[24px] bg-[#121113]/94 backdrop-blur-md border border-white/14 shadow-[0_18px_40px_-14px_rgba(0,0,0,0.65)] p-3.5 flex flex-col gap-3">
+            {/* Status Aspect Strip */}
+            <div className="grid grid-cols-3 gap-2">
+              {statusAspects.map((item) => (
+                <div
+                  key={item.id}
+                  className="px-2.5 py-2 rounded-[14px] flex flex-col items-center text-center gap-1 bg-white/[0.05]"
+                >
+                  <MaterialIcon
+                    name={item.icon}
+                    className={`text-[16px] ${
+                      item.ok ? 'text-[#54D38A]' : 'text-white/70'
+                    }`}
+                  />
+                  <span className="font-mono text-[9px] uppercase tracking-[0.12em] text-white/55">
+                    {item.label}
+                  </span>
+                  <span
+                    className={`font-label text-[11px] font-medium leading-none ${
+                      item.ok ? 'text-[#54D38A]' : 'text-white'
                     }`}
                   >
-                    <MaterialIcon
-                      name={item.icon}
-                      className={`text-[16px] ${
-                        item.ok ? 'text-[#54D38A]' : 'text-[#FF9369]'
-                      }`}
-                    />
-                    <span className="font-mono text-[9px] uppercase tracking-[0.12em] text-white/55">
-                      {item.label}
-                    </span>
-                    <span
-                      className={`font-label text-[11px] font-medium leading-none ${
-                        item.ok ? 'text-[#7BE6A8]' : 'text-white/90'
-                      }`}
-                    >
-                      {item.value}
-                    </span>
-                  </div>
-                ))}
+                    {item.value}
+                  </span>
+                </div>
+              ))}
+            </div>
+
+            {/* Confidence Meter + Actions */}
+            <div className="flex items-center gap-3 px-1">
+              <div className="flex-1 flex flex-col gap-1">
+                <div className="flex items-center justify-between leading-none">
+                  <span className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-white/55">
+                    Confidence
+                  </span>
+                  <span className="font-mono text-[11px] font-semibold tabular-nums text-white">
+                    {confidencePct}%
+                  </span>
+                </div>
+                <div className="w-full h-[3px] rounded-full bg-white/15 overflow-hidden">
+                  <div
+                    className={`h-full rounded-full transition-[width] duration-150 ${
+                      canStart ? 'bg-[#54D38A]' : 'bg-white/80'
+                    }`}
+                    style={{ width: `${confidencePct}%` }}
+                  />
+                </div>
               </div>
 
-              {/* Confidence Meter + Actions */}
-              <div className="flex items-center gap-3 px-1">
-                <div className="flex-1 flex flex-col gap-1">
-                  <div className="flex items-center justify-between leading-none">
-                    <span className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-white/55">
-                      Confidence
-                    </span>
-                    <span className="font-mono text-[11px] font-semibold tabular-nums text-white">
-                      {confidencePct}%
-                    </span>
-                  </div>
-                  <div className="w-full h-[3px] rounded-full bg-white/15 overflow-hidden">
-                    <div
-                      className="h-full rounded-full transition-all duration-300 ease-out"
-                      style={{
-                        width: `${confidencePct}%`,
-                        background: checks.confidenceOk
-                          ? 'linear-gradient(90deg, #54D38A 0%, #2EB872 100%)'
-                          : 'linear-gradient(90deg, #FF9A5A 0%, #E34D32 62%, #C8375B 100%)',
-                      }}
-                    />
-                  </div>
-                </div>
+              <button
+                type="button"
+                onClick={() => launchTracking('demo')}
+                className="px-3 py-2 rounded-full font-label text-[12px] font-medium text-white/75 hover:text-white border border-white/15 shrink-0"
+              >
+                Demo
+              </button>
 
+              {canStart ? (
                 <button
                   type="button"
-                  onClick={() => launchTracking('demo')}
-                  className="px-3 py-2 rounded-full font-label text-[12px] font-medium text-white/70 hover:text-white border border-white/15 shrink-0"
+                  onClick={() => launchTracking('camera')}
+                  className="px-4 py-2 rounded-full inline-flex items-center gap-1 font-label text-[12.5px] font-semibold shrink-0 bg-[#54D38A] text-[#0C2618]"
                 >
-                  Demo
+                  <span>Begin</span>
+                  <MaterialIcon name="arrow_forward" className="text-[14px]" />
                 </button>
-
-                {canStart ? (
-                  <button
-                    type="button"
-                    onClick={() => launchTracking('camera')}
-                    className="px-4 py-2 rounded-full inline-flex items-center gap-1 font-label text-[12.5px] font-semibold shrink-0 bg-[#54D38A] text-[#0C2618] shadow-[0_0_18px_rgba(84,211,138,0.45)] transition-all duration-300 apple-enter"
-                  >
-                    <span>Begin</span>
-                    <MaterialIcon name="arrow_forward" className="text-[14px]" />
-                  </button>
-                ) : (
-                  <span className="px-3 py-2 rounded-full inline-flex items-center gap-1 font-mono text-[9.5px] uppercase tracking-[0.1em] text-white/55 bg-white/[0.06] border border-white/10 shrink-0 select-none">
-                    <MaterialIcon name="lock" className="text-[12px] text-[#FF9369]" />
-                    <span>&gt;90%</span>
-                  </span>
-                )}
-              </div>
+              ) : (
+                <span className="px-3 py-2 rounded-full inline-flex items-center gap-1 font-mono text-[9.5px] uppercase tracking-[0.1em] text-white/65 bg-white/[0.07] border border-white/12 shrink-0 select-none">
+                  <MaterialIcon name="lock" className="text-[12px] text-white/65" />
+                  <span>&gt;90%</span>
+                </span>
+              )}
             </div>
           </div>
         </div>
