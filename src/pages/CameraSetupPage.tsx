@@ -64,7 +64,7 @@ export const CameraSetupPage: React.FC = () => {
     demoTimerRef.current = window.setTimeout(() => {
       setShowStanceDemo(false);
       demoTimerRef.current = null;
-    }, 2150);
+    }, 10050);
   };
 
   useEffect(() => {
