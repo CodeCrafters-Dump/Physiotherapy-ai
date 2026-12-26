@@ -241,13 +241,16 @@ export const FluidBackdrop: React.FC<FluidBackdropProps> = ({ variant }) => {
         }`}
       />
 
-      {/* Layer 5: Fine tactile glass grain texture (desktop only — SVG feTurbulence hurts phone FPS) */}
-      <svg className="hidden md:block absolute inset-0 w-full h-full opacity-[0.055] mix-blend-multiply dark:mix-blend-overlay">
+      {/* Layer 5: Fine tactile glass grain texture (desktop only, GPU-isolated, 1 octave for crisp fast render) */}
+      <svg
+        className="hidden md:block absolute inset-0 w-full h-full opacity-[0.05] mix-blend-multiply dark:mix-blend-overlay"
+        style={{ transform: 'translate3d(0, 0, 0)', contain: 'strict' }}
+      >
         <filter id={`frosted-grain-${resolvedVariant}`}>
           <feTurbulence
             type="fractalNoise"
-            baseFrequency="0.82"
-            numOctaves="2"
+            baseFrequency="0.9"
+            numOctaves="1"
             stitchTiles="stitch"
           />
           <feColorMatrix type="saturate" values="0" />
