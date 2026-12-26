@@ -39,8 +39,11 @@ export const PoseCanvasOverlay: React.FC<PoseCanvasOverlayProps> = ({
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    canvas.width = width;
-    canvas.height = height;
+    // Only resize backing buffer when dimensions actually change (avoids 60Hz GPU reallocations)
+    if (canvas.width !== width || canvas.height !== height) {
+      canvas.width = width;
+      canvas.height = height;
+    }
     ctx.clearRect(0, 0, width, height);
 
     if (!landmarks || landmarks.length === 0) return;

@@ -23,9 +23,9 @@ export async function getPoseLandmarker(): Promise<PoseLandmarker> {
           },
           runningMode: 'VIDEO',
           numPoses: 1,
-          minPoseDetectionConfidence: 0.5,
-          minPosePresenceConfidence: 0.5,
-          minTrackingConfidence: 0.5,
+          minPoseDetectionConfidence: 0.72,
+          minPosePresenceConfidence: 0.72,
+          minTrackingConfidence: 0.7,
         });
       } catch {
         // Fallback to CPU delegate if WebGL GPU initialization fails
@@ -36,9 +36,9 @@ export async function getPoseLandmarker(): Promise<PoseLandmarker> {
           },
           runningMode: 'VIDEO',
           numPoses: 1,
-          minPoseDetectionConfidence: 0.5,
-          minPosePresenceConfidence: 0.5,
-          minTrackingConfidence: 0.5,
+          minPoseDetectionConfidence: 0.72,
+          minPosePresenceConfidence: 0.72,
+          minTrackingConfidence: 0.7,
         });
       }
     })();

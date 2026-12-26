@@ -8,7 +8,9 @@ import { useTheme } from '../context/ThemeContext';
 import { getExerciseById } from '../data/exercises';
 import {
   evaluateSetupChecks,
+  isPlausibleHumanBody,
   sampleVideoBrightness,
+  smoothLandmarks,
 } from '../services/pose/geometry';
 import { getPoseLandmarker } from '../services/pose/poseEngine';
 import type { PoseLandmarkPoint, SetupChecks } from '../types/pose';
@@ -42,6 +44,9 @@ export const CameraSetupPage: React.FC = () => {
   const streamRef = useRef<MediaStream | null>(null);
   const lastVideoTimeRef = useRef<number>(-1);
   const lastBrightnessSampleRef = useRef<number>(0);
+  const brightnessRef = useRef<number>(128);
+  const smoothedLandmarksRef = useRef<PoseLandmarkPoint[] | null>(null);
+  const lastUiCommitRef = useRef<number>(0);
 
   const [status, setStatus] = useState<'initializing' | 'ready' | 'error'>('initializing');
   const [errorMessage, setErrorMessage] = useState<string>('');
@@ -62,8 +67,9 @@ export const CameraSetupPage: React.FC = () => {
         const stream = await navigator.mediaDevices.getUserMedia({
           video: {
             facingMode: 'user',
-            width: { ideal: 1280 },
-            height: { ideal: 720 },
+            width: { ideal: 640 },
+            height: { ideal: 480 },
+            frameRate: { ideal: 30, max: 30 },
           },
           audio: false,
         });
@@ -95,27 +101,46 @@ export const CameraSetupPage: React.FC = () => {
             const now = performance.now();
             if (vid.currentTime !== lastVideoTimeRef.current) {
               lastVideoTimeRef.current = vid.currentTime;
-              const result = landmarker.detectForVideo(vid, now);
-              const firstPose = (result.landmarks?.[0] ?? null) as PoseLandmarkPoint[] | null;
-              setLandmarks(firstPose);
 
-              // Sample lighting brightness ~2x per second
-              let brightness = checks.brightnessScore || 128;
-              if (
-                scratchCanvasRef.current &&
-                now - lastBrightnessSampleRef.current > 450
-              ) {
-                lastBrightnessSampleRef.current = now;
-                brightness = sampleVideoBrightness(vid, scratchCanvasRef.current);
-              }
+              // Throttle React + pose inference slightly (~15–18 Hz max) to eliminate lag & CPU spikes
+              if (now - lastUiCommitRef.current >= 55) {
+                lastUiCommitRef.current = now;
+                const result = landmarker.detectForVideo(vid, now);
+                const rawPose = (result.landmarks?.[0] ?? null) as PoseLandmarkPoint[] | null;
 
-              setChecks(evaluateSetupChecks(true, brightness, firstPose));
-              if (vid.videoWidth && vid.videoHeight) {
-                setVideoDims((prev) =>
-                  prev.w === vid.videoWidth && prev.h === vid.videoHeight
-                    ? prev
-                    : { w: vid.videoWidth, h: vid.videoHeight }
+                // Filter out non-body / furniture hallucinations strictly
+                const validPose = isPlausibleHumanBody(rawPose) ? rawPose : null;
+                if (validPose) {
+                  smoothedLandmarksRef.current = smoothLandmarks(
+                    smoothedLandmarksRef.current,
+                    validPose,
+                    0.48
+                  );
+                } else {
+                  smoothedLandmarksRef.current = null;
+                }
+
+                // Sample lighting brightness ~2x per second using fresh ref (fixes stale closure!)
+                if (
+                  scratchCanvasRef.current &&
+                  now - lastBrightnessSampleRef.current > 500
+                ) {
+                  lastBrightnessSampleRef.current = now;
+                  brightnessRef.current = sampleVideoBrightness(vid, scratchCanvasRef.current);
+                }
+
+                setLandmarks(smoothedLandmarksRef.current);
+                setChecks(
+                  evaluateSetupChecks(true, brightnessRef.current, smoothedLandmarksRef.current)
                 );
+
+                if (vid.videoWidth && vid.videoHeight) {
+                  setVideoDims((prev) =>
+                    prev.w === vid.videoWidth && prev.h === vid.videoHeight
+                      ? prev
+                      : { w: vid.videoWidth, h: vid.videoHeight }
+                  );
+                }
               }
             }
           }

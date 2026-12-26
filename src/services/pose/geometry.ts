@@ -62,6 +62,83 @@ export function getVisibility(point: PoseLandmarkPoint | undefined): number {
 }
 
 /**
+ * Anatomical human-body sanity check.
+ * Rejects false detections on chairs, curtains, doors, or partial head-only crops
+ * by verifying bilateral torso landmarks, realistic vertical ordering, and proportions.
+ */
+export function isPlausibleHumanBody(landmarks: PoseLandmarkPoint[] | null): boolean {
+  if (!landmarks || landmarks.length < 29) return false;
+
+  const ls = landmarks[LANDMARKS.LEFT_SHOULDER];
+  const rs = landmarks[LANDMARKS.RIGHT_SHOULDER];
+  const lh = landmarks[LANDMARKS.LEFT_HIP];
+  const rh = landmarks[LANDMARKS.RIGHT_HIP];
+  const lk = landmarks[LANDMARKS.LEFT_KNEE];
+  const rk = landmarks[LANDMARKS.RIGHT_KNEE];
+  const la = landmarks[LANDMARKS.LEFT_ANKLE];
+  const ra = landmarks[LANDMARKS.RIGHT_ANKLE];
+
+  if (!ls || !rs || !lh || !rh) return false;
+
+  // Both shoulders & both hips must have real visibility
+  if (
+    getVisibility(ls) < 0.55 ||
+    getVisibility(rs) < 0.55 ||
+    getVisibility(lh) < 0.45 ||
+    getVisibility(rh) < 0.45
+  ) {
+    return false;
+  }
+
+  const shoulderY = (ls.y + rs.y) / 2;
+  const hipY = (lh.y + rh.y) / 2;
+  const shoulderWidth = Math.hypot(ls.x - rs.x, ls.y - rs.y);
+  const torsoHeight = hipY - shoulderY;
+
+  // Shoulders must sit above hips with believable human proportions
+  if (torsoHeight < 0.09 || torsoHeight > 0.62) return false;
+  if (shoulderWidth < 0.055 || shoulderWidth > 0.72) return false;
+
+  // If lower body is visible, enforce knee/ankle vertical ordering
+  const kneesVisible = getVisibility(lk) >= 0.4 || getVisibility(rk) >= 0.4;
+  if (kneesVisible) {
+    const kneeY =
+      getVisibility(lk) >= getVisibility(rk) ? (lk?.y ?? 0) : (rk?.y ?? 0);
+    if (kneeY <= hipY + 0.03) return false;
+
+    const anklesVisible = getVisibility(la) >= 0.4 || getVisibility(ra) >= 0.4;
+    if (anklesVisible) {
+      const ankleY =
+        getVisibility(la) >= getVisibility(ra) ? (la?.y ?? 0) : (ra?.y ?? 0);
+      if (ankleY <= kneeY + 0.02) return false;
+    }
+  }
+
+  return true;
+}
+
+/**
+ * Exponential moving average smoother for silky-smooth, jitter-free skeleton rendering.
+ */
+export function smoothLandmarks(
+  prev: PoseLandmarkPoint[] | null,
+  next: PoseLandmarkPoint[],
+  alpha = 0.45
+): PoseLandmarkPoint[] {
+  if (!prev || prev.length !== next.length) return next;
+  return next.map((pt, i) => {
+    const p = prev[i];
+    if (!p) return pt;
+    return {
+      x: p.x + (pt.x - p.x) * alpha,
+      y: p.y + (pt.y - p.y) * alpha,
+      z: p.z + (pt.z - p.z) * alpha,
+      visibility: (p.visibility ?? 0) + ((pt.visibility ?? 0) - (p.visibility ?? 0)) * alpha,
+    };
+  });
+}
+
+/**
  * Returns the average visibility percentage (0–100) for core squat landmarks
  * (shoulders, hips, knees, ankles).
  */
