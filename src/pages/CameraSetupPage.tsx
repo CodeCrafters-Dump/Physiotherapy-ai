@@ -147,6 +147,7 @@ export const CameraSetupPage: React.FC = () => {
   const allCoreReady =
     checks.cameraReady && checks.lightingOk && checks.bodyVisible && checks.confidenceOk;
   const confidencePct = Math.max(0, Math.min(100, checks.poseConfidence));
+  const canStart = status === 'ready' && confidencePct > 90;
 
   const launchTracking = (mode: 'camera' | 'demo') => {
     navigate(`/exercises/${exercise.id}/track`, {
@@ -313,9 +314,11 @@ export const CameraSetupPage: React.FC = () => {
               </div>
 
               <p className="hidden sm:block font-serif italic text-[26px] md:text-[30px] leading-tight text-white/95 drop-shadow-[0_2px_18px_rgba(0,0,0,0.55)] text-center transition-all duration-500">
-                {allCoreReady
-                  ? 'Perfect — your full frame is locked.'
-                  : 'Step back until your full body fits the frame.'}
+                {canStart
+                  ? 'Perfect — tracking confidence locked above 90%.'
+                  : allCoreReady
+                    ? 'Hold steady to lock confidence above 90%.'
+                    : 'Step back until your full body fits the frame.'}
               </p>
             </div>
           )}
@@ -478,25 +481,25 @@ export const CameraSetupPage: React.FC = () => {
                   Demo
                 </button>
 
-                {/* Primary Launch Button inside the pill */}
-                <button
-                  type="button"
-                  onClick={() => launchTracking('camera')}
-                  disabled={status !== 'ready'}
-                  className={`group px-5 py-2.5 rounded-full inline-flex items-center gap-1.5 font-label text-[12.5px] font-semibold whitespace-nowrap transition-all duration-300 cursor-pointer ${
-                    status !== 'ready'
-                      ? 'bg-white/15 text-white/40 pointer-events-none'
-                      : allCoreReady
-                        ? 'bg-[#54D38A] text-[#0C2618] shadow-[0_0_24px_rgba(84,211,138,0.45)] hover:bg-[#6BE09E]'
-                        : 'bg-gradient-to-r from-[#FF8E52] via-[#E34D32] to-[#C8375B] text-white shadow-[0_8px_24px_-6px_rgba(227,77,50,0.65)] hover:brightness-110'
-                  }`}
-                >
-                  <span>{allCoreReady ? 'Begin' : 'Start'}</span>
-                  <MaterialIcon
-                    name="arrow_forward"
-                    className="text-[15px] transition-transform duration-300 group-hover:translate-x-0.5"
-                  />
-                </button>
+                {/* Primary Launch Button — ONLY visible when pose confidence > 90% for safety */}
+                {canStart ? (
+                  <button
+                    type="button"
+                    onClick={() => launchTracking('camera')}
+                    className="group px-5 py-2.5 rounded-full inline-flex items-center gap-1.5 font-label text-[12.5px] font-semibold whitespace-nowrap bg-[#54D38A] text-[#0C2618] shadow-[0_0_24px_rgba(84,211,138,0.5)] hover:bg-[#6BE09E] transition-all duration-300 cursor-pointer apple-enter"
+                  >
+                    <span>Begin</span>
+                    <MaterialIcon
+                      name="arrow_forward"
+                      className="text-[15px] transition-transform duration-300 group-hover:translate-x-0.5"
+                    />
+                  </button>
+                ) : (
+                  <span className="px-4 py-2 rounded-full inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-white/55 bg-white/[0.06] border border-white/10 whitespace-nowrap select-none">
+                    <MaterialIcon name="lock" className="text-[13px] text-[#FF9369]" />
+                    <span>Need &gt;90%</span>
+                  </span>
+                )}
               </div>
             </div>
           </div>
@@ -575,21 +578,21 @@ export const CameraSetupPage: React.FC = () => {
                   Demo
                 </button>
 
-                <button
-                  type="button"
-                  onClick={() => launchTracking('camera')}
-                  disabled={status !== 'ready'}
-                  className={`px-4 py-2 rounded-full inline-flex items-center gap-1 font-label text-[12.5px] font-semibold shrink-0 transition-all duration-300 ${
-                    status !== 'ready'
-                      ? 'bg-white/15 text-white/40 pointer-events-none'
-                      : allCoreReady
-                        ? 'bg-[#54D38A] text-[#0C2618] shadow-[0_0_18px_rgba(84,211,138,0.45)]'
-                        : 'bg-gradient-to-r from-[#FF8E52] via-[#E34D32] to-[#C8375B] text-white shadow-[0_6px_18px_-6px_rgba(227,77,50,0.65)]'
-                  }`}
-                >
-                  <span>{allCoreReady ? 'Begin' : 'Start'}</span>
-                  <MaterialIcon name="arrow_forward" className="text-[14px]" />
-                </button>
+                {canStart ? (
+                  <button
+                    type="button"
+                    onClick={() => launchTracking('camera')}
+                    className="px-4 py-2 rounded-full inline-flex items-center gap-1 font-label text-[12.5px] font-semibold shrink-0 bg-[#54D38A] text-[#0C2618] shadow-[0_0_18px_rgba(84,211,138,0.45)] transition-all duration-300 apple-enter"
+                  >
+                    <span>Begin</span>
+                    <MaterialIcon name="arrow_forward" className="text-[14px]" />
+                  </button>
+                ) : (
+                  <span className="px-3 py-2 rounded-full inline-flex items-center gap-1 font-mono text-[9.5px] uppercase tracking-[0.1em] text-white/55 bg-white/[0.06] border border-white/10 shrink-0 select-none">
+                    <MaterialIcon name="lock" className="text-[12px] text-[#FF9369]" />
+                    <span>&gt;90%</span>
+                  </span>
+                )}
               </div>
             </div>
           </div>
