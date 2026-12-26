@@ -53,6 +53,25 @@ export const CameraSetupPage: React.FC = () => {
   const [checks, setChecks] = useState<SetupChecks>(INITIAL_CHECKS);
   const [landmarks, setLandmarks] = useState<PoseLandmarkPoint[] | null>(null);
   const [videoDims, setVideoDims] = useState<{ w: number; h: number }>({ w: 640, h: 480 });
+  const [showStanceDemo, setShowStanceDemo] = useState(false);
+  const [demoRunKey, setDemoRunKey] = useState(0);
+  const demoTimerRef = useRef<number | null>(null);
+
+  const triggerStanceDemo = () => {
+    if (demoTimerRef.current) window.clearTimeout(demoTimerRef.current);
+    setDemoRunKey((k) => k + 1);
+    setShowStanceDemo(true);
+    demoTimerRef.current = window.setTimeout(() => {
+      setShowStanceDemo(false);
+      demoTimerRef.current = null;
+    }, 2150);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (demoTimerRef.current) window.clearTimeout(demoTimerRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -93,6 +112,7 @@ export const CameraSetupPage: React.FC = () => {
         const landmarker = await getPoseLandmarker();
         if (cancelled) return;
         setStatus('ready');
+        triggerStanceDemo();
 
         const tick = () => {
           if (cancelled) return;
@@ -376,7 +396,121 @@ export const CameraSetupPage: React.FC = () => {
                     : 'bg-white/40'
                 }`}
               />
+
+              {/* Quick ~2s translucent stance hologram showing ideal A-pose & ~6 ft distance */}
+              {showStanceDemo && !checks.bodyVisible && (
+                <div
+                  key={`stance-demo-${demoRunKey}`}
+                  aria-hidden="true"
+                  className="stance-demo-overlay absolute inset-0 flex flex-col items-center justify-center p-4"
+                >
+                  <svg
+                    viewBox="0 0 160 280"
+                    fill="none"
+                    className="w-full h-full max-h-[90%] drop-shadow-[0_0_16px_rgba(255,142,82,0.55)]"
+                  >
+                    {/* Subtle head */}
+                    <circle
+                      cx="80"
+                      cy="38"
+                      r="17"
+                      stroke="rgba(255,255,255,0.9)"
+                      strokeWidth="2.2"
+                      fill="rgba(255,142,82,0.12)"
+                    />
+                    {/* Spine & shoulders (clean A-pose for instant lock) */}
+                    <line
+                      x1="80"
+                      y1="55"
+                      x2="80"
+                      y2="146"
+                      stroke="rgba(255,255,255,0.88)"
+                      strokeWidth="2.4"
+                      strokeLinecap="round"
+                    />
+                    {/* Shoulders */}
+                    <line
+                      x1="46"
+                      y1="74"
+                      x2="114"
+                      y2="74"
+                      stroke="#FF9E62"
+                      strokeWidth="2.6"
+                      strokeLinecap="round"
+                    />
+                    {/* Left & Right arms angled slightly outward */}
+                    <path
+                      d="M46 74 L30 122 L20 160"
+                      stroke="rgba(255,255,255,0.88)"
+                      strokeWidth="2.4"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                    <path
+                      d="M114 74 L130 122 L140 160"
+                      stroke="rgba(255,255,255,0.88)"
+                      strokeWidth="2.4"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                    {/* Hips */}
+                    <line
+                      x1="58"
+                      y1="146"
+                      x2="102"
+                      y2="146"
+                      stroke="#FF9E62"
+                      strokeWidth="2.6"
+                      strokeLinecap="round"
+                    />
+                    {/* Legs hip-width apart */}
+                    <path
+                      d="M58 146 L54 202 L50 256"
+                      stroke="rgba(255,255,255,0.88)"
+                      strokeWidth="2.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                    <path
+                      d="M102 146 L106 202 L110 256"
+                      stroke="rgba(255,255,255,0.88)"
+                      strokeWidth="2.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                    {/* Glowing key joint dots */}
+                    {[
+                      [46, 74],
+                      [114, 74],
+                      [58, 146],
+                      [102, 146],
+                      [54, 202],
+                      [106, 202],
+                      [50, 256],
+                      [110, 256],
+                    ].map(([cx, cy]) => (
+                      <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r="4" fill="#FF8E52" />
+                    ))}
+                  </svg>
+                  <span className="mt-1 font-mono text-[10px] uppercase tracking-[0.2em] text-white/90 drop-shadow-[0_1px_10px_rgba(0,0,0,0.7)] whitespace-nowrap">
+                    ~6 ft back · arms relaxed
+                  </span>
+                </div>
+              )}
             </div>
+          )}
+
+          {/* Subtle top-right replay button for the quick stance demo */}
+          {status === 'ready' && !checks.bodyVisible && (
+            <button
+              type="button"
+              onClick={triggerStanceDemo}
+              aria-label="Replay stance guide"
+              title="Show stance guide"
+              className="absolute top-4 right-4 sm:top-6 sm:right-6 z-20 w-9 h-9 rounded-full bg-black/30 hover:bg-black/50 backdrop-blur-md border border-white/15 text-white/75 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+            >
+              <MaterialIcon name="accessibility_new" className="text-[18px]" />
+            </button>
           )}
 
           {/* Error Fallback */}
