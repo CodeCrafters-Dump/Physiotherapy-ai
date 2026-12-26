@@ -175,6 +175,13 @@ export const CameraSetupPage: React.FC = () => {
   const canStart = status === 'ready' && confidencePct > 90;
 
   const launchTracking = (mode: 'camera' | 'demo') => {
+    if (mode === 'camera') {
+      try {
+        sessionStorage.setItem('kaivalya_camera_calibrated', 'true');
+      } catch {
+        // Ignore storage errors in restricted browsing modes
+      }
+    }
     navigate(`/exercises/${exercise.id}/track`, {
       state: {
         mode,

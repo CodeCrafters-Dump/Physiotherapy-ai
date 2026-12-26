@@ -91,6 +91,13 @@ export const HomeDashboardPage: React.FC = () => {
     Math.round((stats.todayCount / Math.max(1, settings.dailyGoalSessions)) * 100),
   );
   const recentSessions = sessions.slice(0, 4);
+  const isCameraCalibrated = (() => {
+    try {
+      return sessionStorage.getItem('kaivalya_camera_calibrated') === 'true';
+    } catch {
+      return false;
+    }
+  })();
 
   return (
     <AppShell maxWidthClass="max-w-[1120px]">
@@ -140,37 +147,68 @@ export const HomeDashboardPage: React.FC = () => {
             className="absolute inset-0 bg-gradient-to-t from-[#18110F]/84 via-[#18110F]/34 to-transparent"
           />
 
-          <div className="relative z-10 p-5 sm:p-6 flex flex-col gap-2.5">
-            <span className="inline-flex items-center gap-1.5 self-start px-2.5 py-0.5 rounded-full bg-white/18 backdrop-blur-md border border-white/25 font-mono text-[10px] uppercase tracking-[0.16em] text-white/95">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#FF8E52]" />
-              Camera ready · 33 pts
-            </span>
+          <div className="relative z-10 p-5 sm:p-6 flex flex-col gap-3">
+            {/* Quiet Editorial Two-Step Hairline Progression (zero boxes/pills) */}
+            <div className="flex items-center gap-3 self-start">
+              <span
+                className={`inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.16em] transition-colors duration-300 ${
+                  isCameraCalibrated ? 'text-[#7BE6A8]' : 'text-white'
+                }`}
+              >
+                <span
+                  className={`w-1.5 h-1.5 rounded-full ${
+                    isCameraCalibrated
+                      ? 'bg-[#54D38A]'
+                      : 'bg-[#FF8E52] shadow-[0_0_8px_#FF8E52]'
+                  }`}
+                />
+                01 Check camera
+              </span>
+
+              <span className="relative w-8 sm:w-12 h-px bg-white/25 overflow-hidden">
+                <span
+                  className={`absolute inset-y-0 left-0 bg-gradient-to-r from-[#54D38A] to-[#FF8E52] transition-all duration-500 ${
+                    isCameraCalibrated ? 'w-full' : 'w-0'
+                  }`}
+                />
+              </span>
+
+              <span
+                className={`font-mono text-[10px] uppercase tracking-[0.16em] transition-colors duration-300 ${
+                  isCameraCalibrated ? 'text-white' : 'text-white/45'
+                }`}
+              >
+                02 Begin
+              </span>
+            </div>
 
             <div className="flex flex-col gap-0.5 max-w-[460px]">
               <h2 className="font-serif italic text-[32px] sm:text-[38px] leading-[0.98] text-white">
-                Ready to move?
+                {isCameraCalibrated ? 'Ready to move?' : 'First, check your frame.'}
               </h2>
               <p className="font-body text-[13px] leading-[1.5] text-white/80">
-                Begin a calm, guided Bodyweight Squat set with private in-browser pose tracking.
+                {isCameraCalibrated
+                  ? 'Your camera is calibrated — start a calm, guided session anytime.'
+                  : 'Verify lighting and full-body visibility once before any guided exercise.'}
               </p>
             </div>
 
             <div className="flex flex-wrap items-center gap-4 pt-0.5">
               <Link
-                to="/exercises/squat"
+                to={isCameraCalibrated ? '/exercises/squat' : '/exercises/squat/setup'}
                 className="group/btn inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white text-[#1A1412] font-label text-[12.5px] font-semibold shadow-sm hover:bg-[#FFF5EE] transition-all duration-200"
               >
-                <span>Start Squat</span>
+                <span>{isCameraCalibrated ? 'Start session' : 'Calibrate camera'}</span>
                 <MaterialIcon
                   name="arrow_forward"
                   className="text-[14px] text-coral transition-transform duration-200 group-hover/btn:translate-x-0.5"
                 />
               </Link>
               <Link
-                to="/exercises"
+                to={isCameraCalibrated ? '/exercises/squat/setup' : '/exercises'}
                 className="inline-flex items-center gap-1.5 font-label text-[12.5px] font-medium text-white/88 hover:text-white underline underline-offset-4 decoration-white/40 hover:decoration-white transition-colors"
               >
-                Browse library
+                {isCameraCalibrated ? 'Recalibrate' : 'Browse library'}
               </Link>
             </div>
           </div>
