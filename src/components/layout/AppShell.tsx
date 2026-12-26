@@ -26,8 +26,11 @@ const ROW_HEIGHT = 44; // px
 const ROW_GAP = 6; // px
 const ROW_PITCH = ROW_HEIGHT + ROW_GAP;
 
-// Persist last active index across route remounts so the pill glides smoothly from old -> new tab
+// Persist last active index & mobile bar visibility across route remounts
+// so the pill glides smoothly from old -> new tab and taskbar auto-hide feels seamless
 let lastActiveTabIdx = 0;
+let mobileBarVisiblePersisted = true;
+let mobileBarHideTimer: number | null = null;
 
 function getActiveIndex(pathname: string): number {
   const idx = NAV_ITEMS.findIndex((item) => {
@@ -76,13 +79,72 @@ export const AppShell: React.FC<AppShellProps> = ({
   const [hovered, setHovered] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [navMoveKey, setNavMoveKey] = useState(0);
+  const [mobileBarVisible, setMobileBarVisible] = useState<boolean>(mobileBarVisiblePersisted);
+
+  const setBarVisible = (visible: boolean) => {
+    mobileBarVisiblePersisted = visible;
+    setMobileBarVisible(visible);
+  };
+
+  const hiddenScrollYRef = React.useRef<number>(0);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12);
+    const onScroll = () => {
+      const y = window.scrollY;
+      setScrolled(y > 12);
+
+      // Windows taskbar behavior: when hidden, reappear smoothly after some scroll
+      if (!mobileBarVisiblePersisted) {
+        if (Math.abs(y - hiddenScrollYRef.current) >= 55 || y <= 8) {
+          setBarVisible(true);
+        }
+      } else {
+        hiddenScrollYRef.current = y;
+      }
+    };
+
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
+
+  // Re-sync hiddenScrollYRef whenever visibility transitions to hidden
+  useEffect(() => {
+    if (!mobileBarVisible) {
+      hiddenScrollYRef.current = window.scrollY;
+    }
+  }, [mobileBarVisible]);
+
+  // Tap empty/non-interactive page space on mobile to tuck the bar away
+  useEffect(() => {
+    if (!mobileBarVisible) return;
+    const onDocClick = (e: MouseEvent) => {
+      if (window.innerWidth >= 768) return;
+      const target = e.target as HTMLElement | null;
+      if (!target) return;
+      if (target.closest('[data-mobile-nav-root]')) return;
+      if (target.closest('a, button, input, select, textarea, label, [role="button"]')) return;
+      setBarVisible(false);
+    };
+    window.addEventListener('click', onDocClick);
+    return () => window.removeEventListener('click', onDocClick);
+  }, [mobileBarVisible]);
+
+  const handleMobileNavTap = (targetIdx: number) => {
+    if (mobileBarHideTimer) {
+      window.clearTimeout(mobileBarHideTimer);
+    }
+    if (targetIdx === activeIdx) {
+      // Tapping active icon immediately tucks the bar away
+      setBarVisible(false);
+      return;
+    }
+    // Let the glowing spotlight glide across to the new tab, then tuck away like a taskbar
+    mobileBarHideTimer = window.setTimeout(() => {
+      setBarVisible(false);
+      mobileBarHideTimer = null;
+    }, 520);
+  };
 
   useEffect(() => {
     if (pillIdx === activeIdx) {
@@ -288,116 +350,147 @@ export const AppShell: React.FC<AppShellProps> = ({
         {children}
       </main>
 
-      {/* Mobile Floating Frosted-Glass Top Pill with Volumetric Moving Spotlight Beam */}
+      {/* Mobile Floating Frosted-Glass Top Pill with Windows-Taskbar Auto-Hide + Spotlight Beam */}
       {typeof document !== 'undefined' &&
         createPortal(
-          <div
-            className="md:hidden fixed left-0 right-0 z-50 px-4 pointer-events-none"
-            style={{ top: 'max(14px, env(safe-area-inset-top))' }}
-          >
-            <nav
-              aria-label="Mobile navigation"
-              className={`pointer-events-auto relative mx-auto max-w-[360px] h-[60px] p-1.5 overflow-hidden kaivalya-mobile-dock ${
-                isDark ? 'kaivalya-mobile-dock--dark' : 'kaivalya-mobile-dock--light'
-              } ${scrolled ? 'is-scrolled' : ''}`}
+          <div data-mobile-nav-root className="md:hidden">
+            {/* Subtle Windows-taskbar-style top peek handle when bar is hidden */}
+            <button
+              type="button"
+              aria-label="Show navigation bar"
+              onClick={() => setBarVisible(true)}
+              className={`fixed left-1/2 -translate-x-1/2 z-50 flex items-center justify-center w-28 h-10 transition-all duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                mobileBarVisible
+                  ? 'opacity-0 -translate-y-4 pointer-events-none'
+                  : 'opacity-100 translate-y-0 pointer-events-auto'
+              }`}
+              style={{ top: 'max(0px, env(safe-area-inset-top))' }}
             >
-              {/* Soft warm ambient backlight inside the pill */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 rounded-full opacity-60"
+              <span
+                className="block w-16 h-[4px] rounded-full kaivalya-mobile-light-bar opacity-85"
                 style={{
-                  background: isDark
-                    ? 'radial-gradient(60% 100% at 50% 0%, rgba(255, 142, 82, 0.14) 0%, transparent 70%)'
-                    : 'radial-gradient(60% 100% at 50% 0%, rgba(255, 255, 255, 0.72) 0%, transparent 70%)',
+                  boxShadow: isDark
+                    ? '0 0 12px rgba(255,122,72,0.85), 0 2px 14px rgba(227,77,50,0.65)'
+                    : '0 2px 10px rgba(227,77,50,0.45)',
                 }}
               />
+            </button>
 
-              {/* Diagonal glass sheen sweep triggered on tab move */}
-              {navMoveKey > 0 && (
+            <div
+              className={`fixed left-0 right-0 z-50 px-4 pointer-events-none transition-all duration-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                mobileBarVisible
+                  ? 'translate-y-0 opacity-100 scale-100'
+                  : '-translate-y-[140%] opacity-0 scale-95'
+              }`}
+              style={{ top: 'max(14px, env(safe-area-inset-top))' }}
+            >
+              <nav
+                aria-label="Mobile navigation"
+                className={`${
+                  mobileBarVisible ? 'pointer-events-auto' : 'pointer-events-none'
+                } relative mx-auto max-w-[360px] h-[60px] p-1.5 overflow-hidden kaivalya-mobile-dock ${
+                  isDark ? 'kaivalya-mobile-dock--dark' : 'kaivalya-mobile-dock--light'
+                } ${scrolled ? 'is-scrolled' : ''}`}
+              >
+                {/* Soft warm ambient backlight inside the pill */}
                 <div
-                  key={`sheen-${navMoveKey}`}
                   aria-hidden="true"
-                  className="kaivalya-mobile-sheen"
+                  className="pointer-events-none absolute inset-0 rounded-full opacity-60"
+                  style={{
+                    background: isDark
+                      ? 'radial-gradient(60% 100% at 50% 0%, rgba(255, 142, 82, 0.14) 0%, transparent 70%)'
+                      : 'radial-gradient(60% 100% at 50% 0%, rgba(255, 255, 255, 0.72) 0%, transparent 70%)',
+                  }}
                 />
-              )}
 
-              <div className="relative h-full grid grid-cols-5 items-center">
-                {/* Single Smooth Gliding Spotlight Carriage */}
-                <span
-                  aria-hidden="true"
-                  className="kaivalya-mobile-spotlight-carriage pointer-events-none absolute inset-y-0 left-0 w-1/5"
-                  style={{ transform: `translate3d(${pillIdx * 100}%, 0, 0)` }}
-                >
-                  {/* 1. Frosted Inner Active Glass Pill (Image 1 aesthetic) */}
-                  <span
-                    className={`absolute inset-x-0.5 inset-y-0 rounded-full transition-colors duration-300 ${
-                      isDark
-                        ? 'bg-white/[0.11] border border-white/[0.14] shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_4px_14px_-6px_rgba(227,77,50,0.45)]'
-                        : 'bg-white/82 border border-white/95 shadow-[inset_0_1px_0_#FFFFFF,0_6px_16px_-6px_rgba(227,77,50,0.26)]'
-                    }`}
+                {/* Diagonal glass sheen sweep triggered on tab move */}
+                {navMoveKey > 0 && (
+                  <div
+                    key={`sheen-${navMoveKey}`}
+                    aria-hidden="true"
+                    className="kaivalya-mobile-sheen"
                   />
+                )}
 
-                  {/* 2. Volumetric Downward Spotlight Cone (Image 2 aesthetic) */}
+                <div className="relative h-full grid grid-cols-5 items-center">
+                  {/* Single Smooth Gliding Spotlight Carriage */}
                   <span
-                    className={`absolute -top-[6px] bottom-[2px] left-1/2 -translate-x-1/2 w-[92%] blur-[3px] ${
-                      isDark
-                        ? 'kaivalya-mobile-spotlight-cone--dark'
-                        : 'kaivalya-mobile-spotlight-cone--light'
-                    }`}
-                  />
-
-                  {/* 3. Crisp Top LED Light Bar (Image 2 aesthetic) */}
-                  <span
-                    key={`bar-${navMoveKey}`}
-                    className={`absolute -top-[6px] left-1/2 -translate-x-1/2 w-[30px] h-[3.5px] rounded-full kaivalya-mobile-light-bar ${
-                      navMoveKey > 0 ? 'kaivalya-mobile-light-flare' : ''
-                    }`}
-                  />
-
-                  {/* 4. Soft Ember Reflection Under Active Icon */}
-                  <span
-                    className="absolute bottom-[5px] left-1/2 -translate-x-1/2 w-7 h-2 rounded-full blur-[6px] pointer-events-none"
-                    style={{
-                      background: isDark
-                        ? 'rgba(255, 118, 72, 0.55)'
-                        : 'rgba(227, 77, 50, 0.28)',
-                    }}
-                  />
-                </span>
-
-                {NAV_ITEMS.map((item, idx) => {
-                  const isActive = idx === activeIdx;
-                  return (
-                    <NavLink
-                      key={item.to}
-                      to={item.to}
-                      aria-label={item.label}
-                      title={item.label}
-                      className={`relative z-10 h-full flex items-center justify-center rounded-full apple-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral ${
-                        isActive
-                          ? isDark
-                            ? 'text-[#FF8559]'
-                            : 'text-[#D94537]'
-                          : isDark
-                            ? 'text-white/55 hover:text-white/85'
-                            : 'text-[#4A3832]/65 hover:text-[#1A1311]'
+                    aria-hidden="true"
+                    className="kaivalya-mobile-spotlight-carriage pointer-events-none absolute inset-y-0 left-0 w-1/5"
+                    style={{ transform: `translate3d(${pillIdx * 100}%, 0, 0)` }}
+                  >
+                    {/* 1. Frosted Inner Active Glass Pill (Image 1 aesthetic) */}
+                    <span
+                      className={`absolute inset-x-0.5 inset-y-0 rounded-full transition-colors duration-300 ${
+                        isDark
+                          ? 'bg-white/[0.11] border border-white/[0.14] shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_4px_14px_-6px_rgba(227,77,50,0.45)]'
+                          : 'bg-white/82 border border-white/95 shadow-[inset_0_1px_0_#FFFFFF,0_6px_16px_-6px_rgba(227,77,50,0.26)]'
                       }`}
-                    >
-                      <MaterialIcon
-                        name={item.icon}
-                        className={`text-[23px] kaivalya-nav-icon ${
+                    />
+
+                    {/* 2. Volumetric Downward Spotlight Cone (Image 2 aesthetic) */}
+                    <span
+                      className={`absolute -top-[6px] bottom-[2px] left-1/2 -translate-x-1/2 w-[92%] blur-[3px] ${
+                        isDark
+                          ? 'kaivalya-mobile-spotlight-cone--dark'
+                          : 'kaivalya-mobile-spotlight-cone--light'
+                      }`}
+                    />
+
+                    {/* 3. Crisp Top LED Light Bar (Image 2 aesthetic) */}
+                    <span
+                      key={`bar-${navMoveKey}`}
+                      className={`absolute -top-[6px] left-1/2 -translate-x-1/2 w-[30px] h-[3.5px] rounded-full kaivalya-mobile-light-bar ${
+                        navMoveKey > 0 ? 'kaivalya-mobile-light-flare' : ''
+                      }`}
+                    />
+
+                    {/* 4. Soft Ember Reflection Under Active Icon */}
+                    <span
+                      className="absolute bottom-[5px] left-1/2 -translate-x-1/2 w-7 h-2 rounded-full blur-[6px] pointer-events-none"
+                      style={{
+                        background: isDark
+                          ? 'rgba(255, 118, 72, 0.55)'
+                          : 'rgba(227, 77, 50, 0.28)',
+                      }}
+                    />
+                  </span>
+
+                  {NAV_ITEMS.map((item, idx) => {
+                    const isActive = idx === activeIdx;
+                    return (
+                      <NavLink
+                        key={item.to}
+                        to={item.to}
+                        onClick={() => handleMobileNavTap(idx)}
+                        aria-label={item.label}
+                        title={item.label}
+                        className={`relative z-10 h-full flex items-center justify-center rounded-full apple-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral ${
                           isActive
                             ? isDark
-                              ? 'scale-[1.08] kaivalya-nav-icon--active-dark'
-                              : 'scale-[1.08] kaivalya-nav-icon--active-light'
-                            : 'scale-100'
+                              ? 'text-[#FF8559]'
+                              : 'text-[#D94537]'
+                            : isDark
+                              ? 'text-white/55 hover:text-white/85'
+                              : 'text-[#4A3832]/65 hover:text-[#1A1311]'
                         }`}
-                      />
-                    </NavLink>
-                  );
-                })}
-              </div>
-            </nav>
+                      >
+                        <MaterialIcon
+                          name={item.icon}
+                          className={`text-[23px] kaivalya-nav-icon ${
+                            isActive
+                              ? isDark
+                                ? 'scale-[1.08] kaivalya-nav-icon--active-dark'
+                                : 'scale-[1.08] kaivalya-nav-icon--active-light'
+                              : 'scale-100'
+                          }`}
+                        />
+                      </NavLink>
+                    );
+                  })}
+                </div>
+              </nav>
+            </div>
           </div>,
           document.body,
         )}
