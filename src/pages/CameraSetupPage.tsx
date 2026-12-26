@@ -237,17 +237,7 @@ export const CameraSetupPage: React.FC = () => {
             </span>
           </div>
 
-          <span
-            className={`hidden sm:inline-flex items-center gap-2 px-3.5 py-2 rounded-full backdrop-blur-xl border font-mono text-[10.5px] uppercase tracking-[0.14em] ${
-              isDark
-                ? 'bg-white/[0.05] border-white/[0.1] text-white/60'
-                : 'bg-white/45 border-white/80 text-[#5E4A42]'
-            }`}
-          >
-            <span className="w-1.5 h-1.5 rounded-full bg-success" />
-            On-device
-          </span>
-          <span className="sm:hidden w-12" />
+          <span className="w-16 sm:w-20" aria-hidden="true" />
         </div>
       </header>
 
@@ -291,34 +281,17 @@ export const CameraSetupPage: React.FC = () => {
             />
           )}
 
-          {/* Top-center quiet editorial cue floating inside viewfinder */}
+          {/* Top-center quiet editorial cue floating inside viewfinder (no badge pill) */}
           {status !== 'error' && (
-            <div className="pointer-events-none absolute top-4 sm:top-6 inset-x-4 flex flex-col items-center gap-2 z-20">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-black/42 backdrop-blur-md border border-white/15">
-                <span
-                  className={`w-1.5 h-1.5 rounded-full ${
-                    status === 'ready'
-                      ? allCoreReady
-                        ? 'bg-[#54D38A] shadow-[0_0_8px_#54D38A]'
-                        : 'bg-coral shadow-[0_0_8px_#E34D32] animate-pulse'
-                      : 'bg-[#FFAA5B] animate-pulse'
-                  }`}
-                />
-                <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-white/90">
-                  {status === 'ready'
-                    ? allCoreReady
-                      ? 'Ready to begin'
-                      : 'Live calibration'
-                    : 'Loading vision'}
-                </span>
-              </div>
-
-              <p className="hidden sm:block font-serif italic text-[26px] md:text-[30px] leading-tight text-white/95 drop-shadow-[0_2px_18px_rgba(0,0,0,0.55)] text-center transition-all duration-500">
-                {canStart
-                  ? 'Perfect — tracking confidence locked above 90%.'
-                  : allCoreReady
-                    ? 'Hold steady to lock confidence above 90%.'
-                    : 'Step back until your full body fits the frame.'}
+            <div className="pointer-events-none absolute top-5 sm:top-7 inset-x-6 flex flex-col items-center z-20">
+              <p className="font-serif italic text-[21px] sm:text-[27px] md:text-[31px] leading-tight text-white/95 drop-shadow-[0_2px_20px_rgba(0,0,0,0.6)] text-center transition-all duration-500">
+                {status !== 'ready'
+                  ? 'Warming up the camera.'
+                  : canStart
+                    ? 'Perfect — confidence locked above 90%.'
+                    : allCoreReady
+                      ? 'Hold steady to lock confidence above 90%.'
+                      : 'Step back until your full body fits the frame.'}
               </p>
             </div>
           )}
