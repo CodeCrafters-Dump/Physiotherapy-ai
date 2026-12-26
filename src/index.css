@@ -1841,7 +1841,7 @@ html.dark .kaivalya-tinted-card::before {
 
 .kaivalya-mobile-dock {
   position: relative;
-  border-radius: 9999px;
+  border-radius: 22px;
   backdrop-filter: blur(26px) saturate(165%);
   -webkit-backdrop-filter: blur(26px) saturate(165%);
   transition:
@@ -1928,16 +1928,16 @@ html.dark .kaivalya-tinted-card::before {
   will-change: transform;
 }
 
-/* Volumetric downward spotlight cone (from ref image 2) */
+/* Volumetric downward spotlight cone (exact match to 32px top LED bar) */
 .kaivalya-mobile-spotlight-cone--dark {
   background: linear-gradient(
     180deg,
-    rgba(255, 118, 70, 0.44) 0%,
+    rgba(255, 118, 70, 0.42) 0%,
     rgba(227, 77, 50, 0.22) 48%,
-    rgba(200, 55, 91, 0.05) 82%,
+    rgba(200, 55, 91, 0.05) 84%,
     rgba(227, 77, 50, 0) 100%
   );
-  clip-path: polygon(28% 0%, 72% 0%, 100% 100%, 0% 100%);
+  clip-path: polygon(22% 0%, 78% 0%, 100% 100%, 0% 100%);
   animation: navConeBreath 3.6s ease-in-out infinite;
 }
 
@@ -1945,16 +1945,17 @@ html.dark .kaivalya-tinted-card::before {
   background: linear-gradient(
     180deg,
     rgba(227, 77, 50, 0.26) 0%,
-    rgba(255, 142, 82, 0.14) 50%,
+    rgba(255, 142, 82, 0.14) 52%,
     rgba(227, 77, 50, 0) 100%
   );
-  clip-path: polygon(28% 0%, 72% 0%, 100% 100%, 0% 100%);
+  clip-path: polygon(22% 0%, 78% 0%, 100% 100%, 0% 100%);
   animation: navConeBreath 3.6s ease-in-out infinite;
 }
 
 /* Glowing top LED bar */
 .kaivalya-mobile-light-bar {
   background: linear-gradient(90deg, #FF9E62 0%, #E34D32 50%, #C8375B 100%);
+  transform-origin: center center;
   box-shadow:
     0 0 10px rgba(255, 122, 72, 0.95),
     0 2px 16px rgba(227, 77, 50, 0.8),

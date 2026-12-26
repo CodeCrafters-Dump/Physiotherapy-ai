@@ -388,14 +388,14 @@ export const AppShell: React.FC<AppShellProps> = ({
                 aria-label="Mobile navigation"
                 className={`${
                   mobileBarVisible ? 'pointer-events-auto' : 'pointer-events-none'
-                } relative mx-auto max-w-[360px] h-[60px] p-1.5 overflow-hidden kaivalya-mobile-dock ${
+                } relative mx-auto max-w-[360px] h-[64px] p-0 overflow-hidden kaivalya-mobile-dock ${
                   isDark ? 'kaivalya-mobile-dock--dark' : 'kaivalya-mobile-dock--light'
                 } ${scrolled ? 'is-scrolled' : ''}`}
               >
                 {/* Soft warm ambient backlight inside the pill */}
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 rounded-full opacity-60"
+                  className="pointer-events-none absolute inset-0 opacity-60"
                   style={{
                     background: isDark
                       ? 'radial-gradient(60% 100% at 50% 0%, rgba(255, 142, 82, 0.14) 0%, transparent 70%)'
@@ -412,42 +412,42 @@ export const AppShell: React.FC<AppShellProps> = ({
                   />
                 )}
 
-                <div className="relative h-full grid grid-cols-5 items-center">
-                  {/* Single Smooth Gliding Spotlight Carriage */}
+                <div className="relative h-full w-full grid grid-cols-5 items-center">
+                  {/* Single Smooth Gliding Spotlight Carriage — pure center alignment (no -translate-x-1/2!) */}
                   <span
                     aria-hidden="true"
-                    className="kaivalya-mobile-spotlight-carriage pointer-events-none absolute inset-y-0 left-0 w-1/5"
+                    className="kaivalya-mobile-spotlight-carriage pointer-events-none absolute inset-y-0 left-0 w-1/5 flex flex-col items-center"
                     style={{ transform: `translate3d(${pillIdx * 100}%, 0, 0)` }}
                   >
-                    {/* 1. Frosted Inner Active Glass Pill (Image 1 aesthetic) */}
+                    {/* 1. Frosted Inner Active Glass Highlight */}
                     <span
-                      className={`absolute inset-x-0.5 inset-y-0 rounded-full transition-colors duration-300 ${
+                      className={`absolute inset-x-1.5 inset-y-1.5 rounded-[16px] transition-colors duration-300 ${
                         isDark
-                          ? 'bg-white/[0.11] border border-white/[0.14] shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_4px_14px_-6px_rgba(227,77,50,0.45)]'
-                          : 'bg-white/82 border border-white/95 shadow-[inset_0_1px_0_#FFFFFF,0_6px_16px_-6px_rgba(227,77,50,0.26)]'
+                          ? 'bg-white/[0.08] border border-white/[0.11] shadow-[inset_0_1px_0_rgba(255,255,255,0.16)]'
+                          : 'bg-white/75 border border-white/95 shadow-[inset_0_1px_0_#FFFFFF,0_4px_14px_-6px_rgba(227,77,50,0.22)]'
                       }`}
                     />
 
-                    {/* 2. Volumetric Downward Spotlight Cone (Image 2 aesthetic) */}
+                    {/* 2. Volumetric Downward Spotlight Cone — top edge matches 32px LED bar pixel-for-pixel */}
                     <span
-                      className={`absolute -top-[6px] bottom-[2px] left-1/2 -translate-x-1/2 w-[92%] blur-[3px] ${
+                      className={`absolute top-[3px] bottom-[6px] left-0 right-0 mx-auto w-[58px] blur-[2px] ${
                         isDark
                           ? 'kaivalya-mobile-spotlight-cone--dark'
                           : 'kaivalya-mobile-spotlight-cone--light'
                       }`}
                     />
 
-                    {/* 3. Crisp Top LED Light Bar (Image 2 aesthetic) */}
+                    {/* 3. Crisp Top LED Light Bar — flush to top edge, flex-centered so scaleX never shifts it */}
                     <span
                       key={`bar-${navMoveKey}`}
-                      className={`absolute -top-[6px] left-1/2 -translate-x-1/2 w-[30px] h-[3.5px] rounded-full kaivalya-mobile-light-bar ${
+                      className={`relative z-10 w-[32px] h-[3.5px] shrink-0 rounded-b-full kaivalya-mobile-light-bar ${
                         navMoveKey > 0 ? 'kaivalya-mobile-light-flare' : ''
                       }`}
                     />
 
                     {/* 4. Soft Ember Reflection Under Active Icon */}
                     <span
-                      className="absolute bottom-[5px] left-1/2 -translate-x-1/2 w-7 h-2 rounded-full blur-[6px] pointer-events-none"
+                      className="absolute bottom-[6px] left-0 right-0 mx-auto w-8 h-2.5 rounded-full blur-[6px] pointer-events-none"
                       style={{
                         background: isDark
                           ? 'rgba(255, 118, 72, 0.55)'
@@ -465,7 +465,7 @@ export const AppShell: React.FC<AppShellProps> = ({
                         onClick={() => handleMobileNavTap(idx)}
                         aria-label={item.label}
                         title={item.label}
-                        className={`relative z-10 h-full flex items-center justify-center rounded-full apple-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral ${
+                        className={`relative z-10 h-full w-full flex items-center justify-center apple-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-coral ${
                           isActive
                             ? isDark
                               ? 'text-[#FF8559]'
