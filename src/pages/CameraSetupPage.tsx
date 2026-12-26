@@ -146,6 +146,7 @@ export const CameraSetupPage: React.FC = () => {
 
   const allCoreReady =
     checks.cameraReady && checks.lightingOk && checks.bodyVisible && checks.confidenceOk;
+  const confidencePct = Math.max(0, Math.min(100, checks.poseConfidence));
 
   const launchTracking = (mode: 'camera' | 'demo') => {
     navigate(`/exercises/${exercise.id}/track`, {
@@ -158,47 +159,51 @@ export const CameraSetupPage: React.FC = () => {
     });
   };
 
-  const rows = [
+  const statusAspects = [
     {
-      label: 'Optical feed',
+      id: 'feed',
+      icon: 'videocam',
+      label: 'Camera',
       ok: checks.cameraReady,
       value: checks.cameraReady
-        ? 'ACTIVE'
+        ? 'Ready'
         : status === 'error'
-          ? 'BLOCKED'
-          : 'LINKING',
+          ? 'Blocked'
+          : 'Starting',
     },
     {
-      label: 'Ambient light',
+      id: 'light',
+      icon: 'wb_sunny',
+      label: 'Light',
       ok: checks.lightingOk,
       value: checks.lightingOk
-        ? 'BALANCED'
+        ? 'Balanced'
         : checks.brightnessScore < 45
-          ? 'TOO DIM'
-          : 'READING',
+          ? 'Too dim'
+          : 'Checking',
     },
     {
-      label: 'Full frame',
+      id: 'body',
+      icon: 'accessibility_new',
+      label: 'Body',
       ok: checks.bodyVisible,
-      value: checks.bodyVisible ? 'LOCKED' : 'STEP BACK',
+      value: checks.bodyVisible ? 'Locked' : 'Step back',
     },
   ];
 
-  const confidencePct = Math.max(0, Math.min(100, checks.poseConfidence));
-
   return (
-    <div className="min-h-screen relative flex flex-col">
+    <div className="min-h-screen relative flex flex-col overflow-x-hidden">
       <FluidBackdrop />
 
-      {/* Floating Minimal Header — lets the fluted sunset backdrop breathe edge-to-edge */}
-      <header className="relative z-30 pt-4 sm:pt-6 px-4 sm:px-8">
-        <div className="max-w-[1220px] mx-auto flex items-center justify-between gap-4">
+      {/* Minimal Floating Top Header — Universal for ALL exercises */}
+      <header className="relative z-30 pt-3.5 sm:pt-5 px-4 sm:px-8 shrink-0">
+        <div className="max-w-[1280px] mx-auto flex items-center justify-between gap-4">
           <Link
             to={`/exercises/${exercise.id}`}
-            className={`group inline-flex items-center gap-2 px-4 py-2 rounded-full backdrop-blur-xl border transition-all duration-300 ${
+            className={`group inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-full backdrop-blur-xl border transition-all duration-300 ${
               isDark
                 ? 'bg-white/[0.06] border-white/[0.12] text-white/80 hover:text-white hover:bg-white/[0.12]'
-                : 'bg-white/55 border-white/80 text-[#3A2B26] hover:bg-white/85 shadow-[0_6px_20px_-10px_rgba(20,16,14,0.14)]'
+                : 'bg-white/55 border-white/85 text-[#3A2B26] hover:bg-white/85 shadow-[0_6px_20px_-10px_rgba(20,16,14,0.14)]'
             }`}
           >
             <MaterialIcon
@@ -208,35 +213,34 @@ export const CameraSetupPage: React.FC = () => {
             <span className="font-label text-[12.5px] font-medium">Back</span>
           </Link>
 
-          {/* Signature Bilingual Brand Accent + Exercise Label */}
+          {/* Signature Kaivalya Wordmark + Universal Label */}
           <div className="flex items-center gap-2.5">
             <span
-              className="hidden sm:inline text-[20px] leading-none tracking-[0.02em] bg-gradient-to-r from-[#2D211D] via-[#E34D32] to-[#C8375B] dark:from-[#FFF5EE] dark:via-[#FF8E52] dark:to-[#E35D82] bg-clip-text text-transparent pb-[1px]"
+              className="text-[20px] sm:text-[22px] leading-none tracking-[0.02em] bg-gradient-to-r from-[#2D211D] via-[#E34D32] to-[#C8375B] dark:from-[#FFF5EE] dark:via-[#FF8E52] dark:to-[#E35D82] bg-clip-text text-transparent pb-[1px]"
               style={{ fontFamily: "'Samarkan', 'Cormorant Garamond', serif" }}
             >
               kaivalya
             </span>
             <span
               aria-hidden="true"
-              className={`hidden sm:inline w-1 h-1 rounded-full ${
+              className={`w-1 h-1 rounded-full ${
                 isDark ? 'bg-white/30' : 'bg-[#2D211D]/25'
               }`}
             />
             <span
-              className={`font-mono text-[11px] uppercase tracking-[0.18em] ${
+              className={`font-mono text-[10.5px] sm:text-[11px] uppercase tracking-[0.18em] ${
                 isDark ? 'text-white/70' : 'text-[#4A3832]/85'
               }`}
             >
-              {exercise.name}
+              Body Setup
             </span>
           </div>
 
-          {/* Quiet Local-Only Status Tag */}
           <span
             className={`hidden sm:inline-flex items-center gap-2 px-3.5 py-2 rounded-full backdrop-blur-xl border font-mono text-[10.5px] uppercase tracking-[0.14em] ${
               isDark
                 ? 'bg-white/[0.05] border-white/[0.1] text-white/60'
-                : 'bg-white/45 border-white/75 text-[#5E4A42]'
+                : 'bg-white/45 border-white/80 text-[#5E4A42]'
             }`}
           >
             <span className="w-1.5 h-1.5 rounded-full bg-success" />
@@ -246,302 +250,359 @@ export const CameraSetupPage: React.FC = () => {
         </div>
       </header>
 
-      {/* Main Optical Studio Canvas */}
-      <main className="relative z-10 flex-1 max-w-[1220px] w-full mx-auto px-4 sm:px-8 py-6 sm:py-8 flex flex-col justify-center">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-stretch">
-          {/* Left: Sculptural Optical Viewfinder */}
-          <section
-            className={`lg:col-span-8 relative min-h-[380px] sm:min-h-[500px] lg:min-h-[560px] rounded-[28px] overflow-hidden flex items-center justify-center apple-enter ${
-              isDark
-                ? 'bg-[#121114]/95 border border-white/[0.14] shadow-[0_32px_70px_-24px_rgba(0,0,0,0.8)]'
-                : 'bg-[#1A1615]/95 border border-white/75 shadow-[0_32px_68px_-26px_rgba(140,48,32,0.34)]'
-            }`}
-          >
-            <video
-              ref={videoRef}
-              playsInline
-              muted
-              className={`absolute inset-0 w-full h-full object-cover ${
-                settings.mirrorCamera ? '-scale-x-100' : ''
-              } ${status === 'error' ? 'opacity-0' : 'opacity-100'}`}
-            />
+      {/* Main Stage — Full Priority to the Camera */}
+      <main className="relative z-10 flex-1 max-w-[1280px] w-full mx-auto px-3 sm:px-8 pt-3 sm:pt-4 pb-32 sm:pb-8 flex flex-col justify-center">
+        {/* Hero Camera Frame */}
+        <section
+          className={`relative w-full min-h-[58vh] sm:min-h-[68vh] lg:h-[calc(100vh-148px)] lg:max-h-[760px] rounded-[28px] sm:rounded-[32px] overflow-hidden flex items-center justify-center apple-enter ${
+            isDark
+              ? 'bg-[#121114]/95 border border-white/[0.14] shadow-[0_36px_80px_-24px_rgba(0,0,0,0.82)]'
+              : 'bg-[#1A1615]/95 border border-white/75 shadow-[0_34px_76px_-26px_rgba(140,48,32,0.34)]'
+          }`}
+        >
+          <video
+            ref={videoRef}
+            playsInline
+            muted
+            className={`absolute inset-0 w-full h-full object-cover ${
+              settings.mirrorCamera ? '-scale-x-100' : ''
+            } ${status === 'error' ? 'opacity-0' : 'opacity-100'}`}
+          />
 
-            {/* Soft edge vignette for cinema/atelier depth */}
-            {status !== 'error' && (
+          {/* Soft cinematic edge vignette */}
+          {status !== 'error' && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0"
+              style={{
+                background:
+                  'radial-gradient(ellipse 80% 76% at 50% 48%, transparent 48%, rgba(10,8,10,0.46) 100%)',
+              }}
+            />
+          )}
+
+          {settings.showSkeletonOverlay && status === 'ready' && (
+            <PoseCanvasOverlay
+              landmarks={landmarks}
+              width={videoDims.w}
+              height={videoDims.h}
+              mirrored={settings.mirrorCamera}
+            />
+          )}
+
+          {/* Top-center quiet editorial cue floating inside viewfinder */}
+          {status !== 'error' && (
+            <div className="pointer-events-none absolute top-4 sm:top-6 inset-x-4 flex flex-col items-center gap-2 z-20">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-black/42 backdrop-blur-md border border-white/15">
+                <span
+                  className={`w-1.5 h-1.5 rounded-full ${
+                    status === 'ready'
+                      ? allCoreReady
+                        ? 'bg-[#54D38A] shadow-[0_0_8px_#54D38A]'
+                        : 'bg-coral shadow-[0_0_8px_#E34D32] animate-pulse'
+                      : 'bg-[#FFAA5B] animate-pulse'
+                  }`}
+                />
+                <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-white/90">
+                  {status === 'ready'
+                    ? allCoreReady
+                      ? 'Ready to begin'
+                      : 'Live calibration'
+                    : 'Loading vision'}
+                </span>
+              </div>
+
+              <p className="hidden sm:block font-serif italic text-[26px] md:text-[30px] leading-tight text-white/95 drop-shadow-[0_2px_18px_rgba(0,0,0,0.55)] text-center transition-all duration-500">
+                {allCoreReady
+                  ? 'Perfect — your full frame is locked.'
+                  : 'Step back until your full body fits the frame.'}
+              </p>
+            </div>
+          )}
+
+          {/* Leica-style Optical Corner Calibration Brackets */}
+          {status !== 'error' && (
+            <div className="pointer-events-none relative z-10 w-[56%] sm:w-[34%] max-w-[320px] aspect-[3/4]">
+              {/* Sweeping horizontal calibration scan filament */}
+              {status === 'ready' && !checks.bodyVisible && (
+                <div
+                  aria-hidden="true"
+                  className="hero-scan-line absolute left-2 right-2 h-px bg-gradient-to-r from-transparent via-[#FF8E52]/90 to-transparent shadow-[0_0_16px_rgba(255,142,82,0.85)]"
+                />
+              )}
+
+              <span
+                className={`absolute top-0 left-0 w-7 h-7 sm:w-8 sm:h-8 border-t-[1.75px] border-l-[1.75px] rounded-tl-[12px] transition-all duration-500 ${
+                  checks.bodyVisible
+                    ? 'border-[#54D38A] scale-105'
+                    : 'border-white/80'
+                }`}
+              />
+              <span
+                className={`absolute top-0 right-0 w-7 h-7 sm:w-8 sm:h-8 border-t-[1.75px] border-r-[1.75px] rounded-tr-[12px] transition-all duration-500 ${
+                  checks.bodyVisible
+                    ? 'border-[#54D38A] scale-105'
+                    : 'border-white/80'
+                }`}
+              />
+              <span
+                className={`absolute bottom-0 left-0 w-7 h-7 sm:w-8 sm:h-8 border-b-[1.75px] border-l-[1.75px] rounded-bl-[12px] transition-all duration-500 ${
+                  checks.bodyVisible
+                    ? 'border-[#54D38A] scale-105'
+                    : 'border-white/80'
+                }`}
+              />
+              <span
+                className={`absolute bottom-0 right-0 w-7 h-7 sm:w-8 sm:h-8 border-b-[1.75px] border-r-[1.75px] rounded-br-[12px] transition-all duration-500 ${
+                  checks.bodyVisible
+                    ? 'border-[#54D38A] scale-105'
+                    : 'border-white/80'
+                }`}
+              />
+
+              {/* Center Reticle Dot */}
+              <span
+                className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full transition-all duration-500 ${
+                  checks.bodyVisible
+                    ? 'bg-[#54D38A] scale-125 shadow-[0_0_12px_rgba(84,211,138,0.9)]'
+                    : 'bg-white/40'
+                }`}
+              />
+            </div>
+          )}
+
+          {/* Error Fallback */}
+          {status === 'error' && (
+            <div className="relative z-10 max-w-sm mx-auto p-8 text-center flex flex-col items-center gap-4">
+              <span className="w-12 h-12 rounded-full bg-white/10 border border-white/15 flex items-center justify-center text-[#FF9E7A]">
+                <MaterialIcon name="videocam_off" className="text-[22px]" />
+              </span>
+              <h2 className="font-serif italic text-[32px] leading-tight text-white">
+                Camera unavailable
+              </h2>
+              <p className="font-body text-[13.5px] leading-relaxed text-white/65">
+                {errorMessage}
+              </p>
+              <button
+                type="button"
+                onClick={() => launchTracking('demo')}
+                className="mt-2 px-6 py-3 rounded-full bg-white text-[#141414] font-label text-[13px] font-semibold hover:bg-[#FFF0E8] transition-colors cursor-pointer"
+              >
+                Continue in Demo mode
+              </button>
+            </div>
+          )}
+
+          {/* Floating Animated Horizontal Bottom Pill Dock (Desktop — inside camera stage) */}
+          <div className="hidden md:flex absolute bottom-5 inset-x-5 justify-center z-30 pointer-events-none">
+            <div className="pointer-events-auto relative rounded-full p-[1px] overflow-hidden shadow-[0_22px_54px_-12px_rgba(0,0,0,0.68),0_0_0_1px_rgba(255,255,255,0.12)] apple-enter apple-delay-1">
+              {/* Animated orbiting shimmer rim */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0"
-                style={{
-                  background:
-                    'radial-gradient(ellipse 78% 72% at 50% 50%, transparent 45%, rgba(12,10,12,0.42) 100%)',
-                }}
+                className="navbar-shimmer-ring pointer-events-none absolute -inset-[2px] opacity-80"
               />
-            )}
 
-            {settings.showSkeletonOverlay && status === 'ready' && (
-              <PoseCanvasOverlay
-                landmarks={landmarks}
-                width={videoDims.w}
-                height={videoDims.h}
-                mirrored={settings.mirrorCamera}
-              />
-            )}
-
-            {/* Leica-style Optical Corner Calibration Brackets (replaces clunky dashed box) */}
-            {status !== 'error' && (
-              <div className="pointer-events-none relative w-[62%] max-w-[300px] aspect-[3/4]">
-                {/* Subtle sweeping horizontal scan filament while acquiring full body */}
-                {status === 'ready' && !checks.bodyVisible && (
-                  <div
-                    aria-hidden="true"
-                    className="hero-scan-line absolute left-2 right-2 h-px bg-gradient-to-r from-transparent via-[#FF8E52]/90 to-transparent shadow-[0_0_14px_rgba(255,142,82,0.8)]"
-                  />
-                )}
-
-                {/* Top-left bracket */}
-                <span
-                  className={`absolute top-0 left-0 w-7 h-7 border-t-[1.75px] border-l-[1.75px] rounded-tl-[10px] transition-colors duration-500 ${
-                    checks.bodyVisible ? 'border-[#54D38A]' : 'border-white/80'
-                  }`}
-                />
-                {/* Top-right bracket */}
-                <span
-                  className={`absolute top-0 right-0 w-7 h-7 border-t-[1.75px] border-r-[1.75px] rounded-tr-[10px] transition-colors duration-500 ${
-                    checks.bodyVisible ? 'border-[#54D38A]' : 'border-white/80'
-                  }`}
-                />
-                {/* Bottom-left bracket */}
-                <span
-                  className={`absolute bottom-0 left-0 w-7 h-7 border-b-[1.75px] border-l-[1.75px] rounded-bl-[10px] transition-colors duration-500 ${
-                    checks.bodyVisible ? 'border-[#54D38A]' : 'border-white/80'
-                  }`}
-                />
-                {/* Bottom-right bracket */}
-                <span
-                  className={`absolute bottom-0 right-0 w-7 h-7 border-b-[1.75px] border-r-[1.75px] rounded-br-[10px] transition-colors duration-500 ${
-                    checks.bodyVisible ? 'border-[#54D38A]' : 'border-white/80'
-                  }`}
-                />
-
-                {/* Quiet center reticle dot */}
-                <span
-                  className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full transition-all duration-500 ${
-                    checks.bodyVisible
-                      ? 'bg-[#54D38A] scale-125 shadow-[0_0_12px_rgba(84,211,138,0.9)]'
-                      : 'bg-white/40'
-                  }`}
-                />
-              </div>
-            )}
-
-            {/* Top-left minimal live indicator */}
-            <div className="absolute top-4 left-4 sm:top-5 sm:left-5 flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-black/45 backdrop-blur-md border border-white/15">
-              <span
-                className={`w-1.5 h-1.5 rounded-full ${
-                  status === 'ready'
-                    ? allCoreReady
-                      ? 'bg-[#54D38A] shadow-[0_0_8px_#54D38A]'
-                      : 'bg-coral shadow-[0_0_8px_#E34D32] animate-pulse'
-                    : status === 'error'
-                      ? 'bg-error'
-                      : 'bg-[#FFAA5B] animate-pulse'
-                }`}
-              />
-              <span className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-white/90">
-                {status === 'ready'
-                  ? allCoreReady
-                    ? 'Frame locked'
-                    : 'Live preview'
-                  : status === 'error'
-                    ? 'No camera'
-                    : 'Calibrating'}
-              </span>
-            </div>
-
-            {/* Bottom floating optical HUD strip */}
-            {status === 'ready' && (
-              <div className="absolute bottom-4 left-4 right-4 sm:bottom-5 sm:left-5 sm:right-5 px-4 py-3 rounded-[16px] bg-black/45 backdrop-blur-md border border-white/15 flex items-center gap-4">
-                <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-white/65 shrink-0">
-                  Pose lock
-                </span>
-                <div className="flex-1 h-[2px] rounded-full bg-white/15 overflow-hidden">
-                  <div
-                    className="h-full rounded-full transition-all duration-300 ease-out"
-                    style={{
-                      width: `${confidencePct}%`,
-                      background: checks.confidenceOk
-                        ? 'linear-gradient(90deg, #54D38A 0%, #31B26D 100%)'
-                        : 'linear-gradient(90deg, #FF9A5A 0%, #E34D32 65%, #C8375B 100%)',
-                    }}
-                  />
-                </div>
-                <span className="font-mono text-[12px] font-semibold tabular-nums text-white shrink-0 w-9 text-right">
-                  {confidencePct}%
-                </span>
-              </div>
-            )}
-
-            {status === 'error' && (
-              <div className="relative z-10 max-w-sm mx-auto p-8 text-center flex flex-col items-center gap-4">
-                <span className="w-12 h-12 rounded-full bg-white/10 border border-white/15 flex items-center justify-center text-[#FF9E7A]">
-                  <MaterialIcon name="videocam_off" className="text-[22px]" />
-                </span>
-                <h2 className="font-serif italic text-[30px] leading-tight text-white">
-                  Camera unavailable
-                </h2>
-                <p className="font-body text-[13.5px] leading-relaxed text-white/65">
-                  {errorMessage}
-                </p>
-                <button
-                  type="button"
-                  onClick={() => launchTracking('demo')}
-                  className="mt-2 px-6 py-3 rounded-full bg-white text-[#141414] font-label text-[13px] font-semibold hover:bg-[#FFF0E8] transition-colors cursor-pointer"
-                >
-                  Continue in Demo mode
-                </button>
-              </div>
-            )}
-          </section>
-
-          {/* Right: Ultra-Minimalist Editorial Glass Calibration Sheet */}
-          <aside
-            className={`lg:col-span-4 rounded-[28px] backdrop-blur-2xl border p-7 sm:p-8 flex flex-col justify-between gap-8 apple-enter apple-delay-1 ${
-              isDark
-                ? 'bg-[#19161A]/70 border-white/[0.12] shadow-[0_28px_60px_-24px_rgba(0,0,0,0.72),inset_0_1px_0_rgba(255,255,255,0.08)]'
-                : 'bg-white/60 border-white/85 shadow-[0_28px_60px_-24px_rgba(176,66,52,0.22),inset_0_1px_0_rgba(255,255,255,0.92)]'
-            }`}
-          >
-            <div className="flex flex-col gap-7">
-              {/* Editorial Signature Title Block */}
-              <div className="flex flex-col gap-2.5">
-                <span className="inline-flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-[0.2em] text-coral">
-                  <span className="w-4 h-px bg-coral/70" />
-                  Studio Calibration
-                </span>
-
-                <h1 className="font-serif italic font-medium text-[42px] sm:text-[46px] leading-[1.02] tracking-[-0.02em] text-on-surface">
-                  Align your
-                  <br />
-                  silhouette.
-                </h1>
-
-                <p className="font-body text-[13.5px] leading-relaxed text-on-surface-variant max-w-[28ch] pt-1">
-                  Step back until shoulders, hips, knees, and ankles rest cleanly inside the frame.
-                </p>
-              </div>
-
-              {/* Hairline Calibration Ledger — zero chunky SaaS pastel pills */}
-              <div
-                className={`divide-y border-y ${
-                  isDark
-                    ? 'divide-white/[0.09] border-white/[0.09]'
-                    : 'divide-[#2D211D]/10 border-[#2D211D]/10'
-                }`}
-              >
-                {rows.map((row) => (
-                  <div
-                    key={row.label}
-                    className="py-3.5 flex items-center justify-between gap-3"
-                  >
-                    <div className="flex items-center gap-2.5">
-                      <span
-                        className={`w-1.5 h-1.5 rounded-full transition-colors duration-300 ${
-                          row.ok
-                            ? 'bg-success shadow-[0_0_8px_rgba(31,122,76,0.55)]'
-                            : 'bg-coral/80 animate-pulse'
-                        }`}
-                      />
-                      <span className="font-body text-[13.5px] text-on-surface/85">
-                        {row.label}
-                      </span>
-                    </div>
-                    <span
-                      className={`font-mono text-[11px] uppercase tracking-[0.12em] font-medium ${
-                        row.ok ? 'text-success' : 'text-on-surface-variant'
+              {/* Frosted dark-glass horizontal pill containing ALL calibration aspects */}
+              <div className="relative rounded-full bg-[#151316]/82 backdrop-blur-2xl px-2.5 py-2 flex items-center gap-1">
+                {statusAspects.map((item, idx) => (
+                  <React.Fragment key={item.id}>
+                    <div
+                      className={`px-3.5 py-2 rounded-full flex items-center gap-2.5 transition-all duration-300 ${
+                        item.ok ? 'bg-white/[0.06]' : 'bg-transparent'
                       }`}
                     >
-                      {row.value}
-                    </span>
-                  </div>
+                      <span
+                        className={`relative w-6 h-6 rounded-full flex items-center justify-center transition-all duration-300 ${
+                          item.ok
+                            ? 'bg-[#54D38A]/18 text-[#54D38A]'
+                            : 'bg-coral/18 text-[#FF9369]'
+                        }`}
+                      >
+                        <MaterialIcon name={item.icon} className="text-[14px]" />
+                        {!item.ok && (
+                          <span className="absolute inset-0 rounded-full border border-coral/50 animate-ping opacity-45" />
+                        )}
+                      </span>
+                      <div className="flex flex-col leading-none">
+                        <span className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-white/50">
+                          {item.label}
+                        </span>
+                        <span
+                          className={`font-label text-[12px] font-medium mt-0.5 transition-colors duration-300 whitespace-nowrap ${
+                            item.ok ? 'text-[#7BE6A8]' : 'text-white/90'
+                          }`}
+                        >
+                          {item.value}
+                        </span>
+                      </div>
+                    </div>
+                    {idx < statusAspects.length - 1 && (
+                      <span className="w-px h-6 bg-white/10 shrink-0" aria-hidden="true" />
+                    )}
+                  </React.Fragment>
                 ))}
 
-                {/* Confidence row with live hairline sunset meter */}
-                <div className="py-3.5 flex flex-col gap-2.5">
-                  <div className="flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-2.5">
-                      <span
-                        className={`w-1.5 h-1.5 rounded-full transition-colors duration-300 ${
-                          checks.confidenceOk
-                            ? 'bg-success shadow-[0_0_8px_rgba(31,122,76,0.55)]'
-                            : 'bg-coral/80'
-                        }`}
-                      />
-                      <span className="font-body text-[13.5px] text-on-surface/85">
-                        Pose confidence
-                      </span>
-                    </div>
-                    <span className="font-mono text-[12px] font-semibold tabular-nums text-on-surface">
+                <span className="w-px h-6 bg-white/10 shrink-0 mx-1" aria-hidden="true" />
+
+                {/* Live Pose Confidence Meter inside the pill */}
+                <div className="px-3.5 py-2 flex flex-col gap-1.5 min-w-[132px]">
+                  <div className="flex items-center justify-between gap-2 leading-none">
+                    <span className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-white/50">
+                      Confidence
+                    </span>
+                    <span className="font-mono text-[11px] font-semibold tabular-nums text-white">
                       {confidencePct}%
                     </span>
                   </div>
-                  <div
-                    className={`h-[2px] w-full rounded-full overflow-hidden ${
-                      isDark ? 'bg-white/10' : 'bg-[#2D211D]/10'
-                    }`}
-                  >
+                  <div className="w-full h-[3px] rounded-full bg-white/15 overflow-hidden">
                     <div
                       className="h-full rounded-full transition-all duration-300 ease-out"
                       style={{
                         width: `${confidencePct}%`,
                         background: checks.confidenceOk
-                          ? 'linear-gradient(90deg, #1F7A4C 0%, #3FBF7A 100%)'
-                          : 'linear-gradient(90deg, #FF9A5A 0%, #E34D32 60%, #C8375B 100%)',
+                          ? 'linear-gradient(90deg, #54D38A 0%, #2EB872 100%)'
+                          : 'linear-gradient(90deg, #FF9A5A 0%, #E34D32 62%, #C8375B 100%)',
                       }}
                     />
                   </div>
                 </div>
+
+                <span className="w-px h-7 bg-white/12 shrink-0 mx-1" aria-hidden="true" />
+
+                {/* Demo secondary trigger */}
+                <button
+                  type="button"
+                  onClick={() => launchTracking('demo')}
+                  className="px-3.5 py-2.5 rounded-full font-label text-[12px] font-medium text-white/70 hover:text-white hover:bg-white/[0.08] transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  Demo
+                </button>
+
+                {/* Primary Launch Button inside the pill */}
+                <button
+                  type="button"
+                  onClick={() => launchTracking('camera')}
+                  disabled={status !== 'ready'}
+                  className={`group px-5 py-2.5 rounded-full inline-flex items-center gap-1.5 font-label text-[12.5px] font-semibold whitespace-nowrap transition-all duration-300 cursor-pointer ${
+                    status !== 'ready'
+                      ? 'bg-white/15 text-white/40 pointer-events-none'
+                      : allCoreReady
+                        ? 'bg-[#54D38A] text-[#0C2618] shadow-[0_0_24px_rgba(84,211,138,0.45)] hover:bg-[#6BE09E]'
+                        : 'bg-gradient-to-r from-[#FF8E52] via-[#E34D32] to-[#C8375B] text-white shadow-[0_8px_24px_-6px_rgba(227,77,50,0.65)] hover:brightness-110'
+                  }`}
+                >
+                  <span>{allCoreReady ? 'Begin' : 'Start'}</span>
+                  <MaterialIcon
+                    name="arrow_forward"
+                    className="text-[15px] transition-transform duration-300 group-hover:translate-x-0.5"
+                  />
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Mobile Animated Bottom Pill Dock (compact, sits cleanly below camera stage) */}
+        <div className="md:hidden mt-3 apple-enter apple-delay-1">
+          <div className="relative rounded-[26px] p-[1px] overflow-hidden shadow-[0_20px_44px_-16px_rgba(0,0,0,0.5)]">
+            <div
+              aria-hidden="true"
+              className="navbar-shimmer-ring pointer-events-none absolute -inset-[2px] opacity-75"
+            />
+            <div
+              className={`relative rounded-[25px] backdrop-blur-2xl p-3.5 flex flex-col gap-3 ${
+                isDark ? 'bg-[#171418]/88' : 'bg-[#1C1818]/90'
+              }`}
+            >
+              {/* Status Aspect Strip */}
+              <div className="grid grid-cols-3 gap-2">
+                {statusAspects.map((item) => (
+                  <div
+                    key={item.id}
+                    className={`px-2.5 py-2 rounded-[14px] flex flex-col items-center text-center gap-1 transition-colors duration-300 ${
+                      item.ok ? 'bg-[#54D38A]/12' : 'bg-white/[0.05]'
+                    }`}
+                  >
+                    <MaterialIcon
+                      name={item.icon}
+                      className={`text-[16px] ${
+                        item.ok ? 'text-[#54D38A]' : 'text-[#FF9369]'
+                      }`}
+                    />
+                    <span className="font-mono text-[9px] uppercase tracking-[0.12em] text-white/55">
+                      {item.label}
+                    </span>
+                    <span
+                      className={`font-label text-[11px] font-medium leading-none ${
+                        item.ok ? 'text-[#7BE6A8]' : 'text-white/90'
+                      }`}
+                    >
+                      {item.value}
+                    </span>
+                  </div>
+                ))}
               </div>
 
-              {!checks.distanceOk && checks.bodyVisible && (
-                <p className="font-serif italic text-[15px] text-coral/90 leading-snug">
-                  Ease slightly back to center your full stance.
-                </p>
-              )}
+              {/* Confidence Meter + Actions */}
+              <div className="flex items-center gap-3 px-1">
+                <div className="flex-1 flex flex-col gap-1">
+                  <div className="flex items-center justify-between leading-none">
+                    <span className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-white/55">
+                      Confidence
+                    </span>
+                    <span className="font-mono text-[11px] font-semibold tabular-nums text-white">
+                      {confidencePct}%
+                    </span>
+                  </div>
+                  <div className="w-full h-[3px] rounded-full bg-white/15 overflow-hidden">
+                    <div
+                      className="h-full rounded-full transition-all duration-300 ease-out"
+                      style={{
+                        width: `${confidencePct}%`,
+                        background: checks.confidenceOk
+                          ? 'linear-gradient(90deg, #54D38A 0%, #2EB872 100%)'
+                          : 'linear-gradient(90deg, #FF9A5A 0%, #E34D32 62%, #C8375B 100%)',
+                      }}
+                    />
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => launchTracking('demo')}
+                  className="px-3 py-2 rounded-full font-label text-[12px] font-medium text-white/70 hover:text-white border border-white/15 shrink-0"
+                >
+                  Demo
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => launchTracking('camera')}
+                  disabled={status !== 'ready'}
+                  className={`px-4 py-2 rounded-full inline-flex items-center gap-1 font-label text-[12.5px] font-semibold shrink-0 transition-all duration-300 ${
+                    status !== 'ready'
+                      ? 'bg-white/15 text-white/40 pointer-events-none'
+                      : allCoreReady
+                        ? 'bg-[#54D38A] text-[#0C2618] shadow-[0_0_18px_rgba(84,211,138,0.45)]'
+                        : 'bg-gradient-to-r from-[#FF8E52] via-[#E34D32] to-[#C8375B] text-white shadow-[0_6px_18px_-6px_rgba(227,77,50,0.65)]'
+                  }`}
+                >
+                  <span>{allCoreReady ? 'Begin' : 'Start'}</span>
+                  <MaterialIcon name="arrow_forward" className="text-[14px]" />
+                </button>
+              </div>
             </div>
-
-            {/* Quiet Luxury Actions */}
-            <div className="flex flex-col items-center gap-4">
-              <button
-                type="button"
-                onClick={() => launchTracking('camera')}
-                disabled={status !== 'ready'}
-                className={`group w-full py-3.5 px-6 rounded-full liquid-glass-primary inline-flex items-center justify-center gap-2 font-label text-[13.5px] font-semibold cursor-pointer ${
-                  status !== 'ready' ? 'opacity-40 pointer-events-none' : ''
-                }`}
-              >
-                <span>{allCoreReady ? 'Begin session' : 'Begin with camera'}</span>
-                <MaterialIcon name="arrow_forward" className="text-[16px]" />
-              </button>
-
-              <button
-                type="button"
-                onClick={() => launchTracking('demo')}
-                className="editorial-link font-label text-[12.5px] font-medium text-on-surface-variant hover:text-on-surface cursor-pointer"
-              >
-                <span>Use demo mode instead</span>
-                <MaterialIcon name="arrow_forward" className="text-[14px]" />
-              </button>
-
-              <p
-                className={`pt-1 font-mono text-[9.5px] uppercase tracking-[0.16em] text-center ${
-                  isDark ? 'text-white/40' : 'text-[#5E4A42]/65'
-                }`}
-              >
-                Processed live · Never recorded
-              </p>
-            </div>
-          </aside>
+          </div>
         </div>
+
+        {/* Quiet universal footer note */}
+        <p
+          className={`hidden md:block text-center mt-3 font-mono text-[10px] uppercase tracking-[0.18em] ${
+            isDark ? 'text-white/40' : 'text-[#5E4A42]/65'
+          }`}
+        >
+          Calibrates once for every exercise · Processed live in browser · Never saved
+        </p>
       </main>
     </div>
   );
