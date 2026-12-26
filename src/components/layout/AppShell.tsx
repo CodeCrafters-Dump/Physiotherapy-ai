@@ -345,33 +345,33 @@ export const AppShell: React.FC<AppShellProps> = ({
 
       {/* Main Content */}
       <main
-        className={`flex-1 min-w-0 px-gutter-md md:px-gutter-xl pt-[88px] pb-8 md:py-5 ${maxWidthClass} w-full mx-auto flex flex-col gap-4`}
+        className={`flex-1 min-w-0 px-gutter-md md:px-gutter-xl pt-5 pb-24 md:py-5 ${maxWidthClass} w-full mx-auto flex flex-col gap-4`}
       >
         {children}
       </main>
 
-      {/* Mobile Floating Frosted-Glass Top Pill with Windows-Taskbar Auto-Hide + Spotlight Beam */}
+      {/* Mobile Floating Frosted-Glass Bottom Pill with Windows-Taskbar Auto-Hide + Spotlight Beam */}
       {typeof document !== 'undefined' &&
         createPortal(
           <div data-mobile-nav-root className="md:hidden">
-            {/* Subtle Windows-taskbar-style top peek handle when bar is hidden */}
+            {/* Subtle Windows-taskbar-style bottom peek handle when bar is hidden */}
             <button
               type="button"
               aria-label="Show navigation bar"
               onClick={() => setBarVisible(true)}
               className={`fixed left-1/2 -translate-x-1/2 z-50 flex items-center justify-center w-28 h-10 transition-all duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
                 mobileBarVisible
-                  ? 'opacity-0 -translate-y-4 pointer-events-none'
+                  ? 'opacity-0 translate-y-4 pointer-events-none'
                   : 'opacity-100 translate-y-0 pointer-events-auto'
               }`}
-              style={{ top: 'max(0px, env(safe-area-inset-top))' }}
+              style={{ bottom: 'max(0px, env(safe-area-inset-bottom))' }}
             >
               <span
                 className="block w-16 h-[4px] rounded-full kaivalya-mobile-light-bar opacity-85"
                 style={{
                   boxShadow: isDark
-                    ? '0 0 12px rgba(255,122,72,0.85), 0 2px 14px rgba(227,77,50,0.65)'
-                    : '0 2px 10px rgba(227,77,50,0.45)',
+                    ? '0 0 12px rgba(255,122,72,0.85), 0 -2px 14px rgba(227,77,50,0.65)'
+                    : '0 -2px 10px rgba(227,77,50,0.45)',
                 }}
               />
             </button>
@@ -380,9 +380,9 @@ export const AppShell: React.FC<AppShellProps> = ({
               className={`fixed left-0 right-0 z-50 px-4 pointer-events-none transition-all duration-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
                 mobileBarVisible
                   ? 'translate-y-0 opacity-100 scale-100'
-                  : '-translate-y-[140%] opacity-0 scale-95'
+                  : 'translate-y-[140%] opacity-0 scale-95'
               }`}
-              style={{ top: 'max(14px, env(safe-area-inset-top))' }}
+              style={{ bottom: 'max(14px, env(safe-area-inset-bottom))' }}
             >
               <nav
                 aria-label="Mobile navigation"
