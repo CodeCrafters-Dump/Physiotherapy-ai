@@ -252,7 +252,7 @@ export const CameraSetupPage: React.FC = () => {
       <header className="relative z-30 pt-3.5 sm:pt-5 px-4 sm:px-8 shrink-0">
         <div className="max-w-[1280px] mx-auto flex items-center justify-between gap-4">
           <Link
-            to={`/exercises/${exercise.id}`}
+            to="/dashboard"
             className={`group inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-full backdrop-blur-xl border transition-all duration-300 ${
               isDark
                 ? 'bg-white/[0.06] border-white/[0.12] text-white/80 hover:text-white hover:bg-white/[0.12]'
