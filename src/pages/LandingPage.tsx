@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { FluidBackdrop } from '../components/layout/FluidBackdrop';
 import { EditorialFooter } from '../components/layout/EditorialFooter';
 import { Navbar } from '../components/layout/Navbar';
 import { MaterialIcon } from '../components/ui/MaterialIcon';
 import { HeroPostureVisual } from '../components/ui/HeroPostureVisual';
+import { IntentionDrawing, type IntentionId } from '../components/ui/IntentionDrawings';
 import { ProcessShowcase } from '../components/ui/ProcessShowcase';
 import { Reveal, ScrollProgressBar } from '../components/ui/Reveal';
 import { EXERCISES } from '../data/exercises';
@@ -18,7 +19,11 @@ const MARQUEE_ITEMS = [
   'Alignment',
 ];
 
-const HERO_INTENTIONS = [
+const HERO_INTENTIONS: Array<{
+  id: IntentionId;
+  label: string;
+  line: string;
+}> = [
   {
     id: 'posture',
     label: 'Posture',
@@ -47,14 +52,37 @@ const HERO_INTENTIONS = [
 ];
 
 const HeroIntentionStrip: React.FC = () => {
-  const [selectedId, setSelectedId] = useState<string>(HERO_INTENTIONS[0].id);
+  const [selectedId, setSelectedId] = useState<IntentionId>('posture');
+  const [inView, setInView] = useState(false);
+  const sectionRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setInView(true);
+        }
+      },
+      { threshold: 0.25 }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
   const active =
     HERO_INTENTIONS.find((item) => item.id === selectedId) ?? HERO_INTENTIONS[0];
 
   return (
-    <div className="mt-12 md:mt-16 pt-6 border-t border-ink/10 dark:border-white/10">
+    <div
+      ref={sectionRef}
+      className="mt-12 md:mt-16 pt-6 border-t border-ink/10 dark:border-white/10"
+    >
+      {/* Top Row: Intention Words + Quiet Scroll Cue */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-        {/* Pure Editorial Intention Words — ZERO boxes, ZERO stats, ZERO stars */}
         <div className="flex flex-wrap items-baseline gap-x-7 sm:gap-x-9 gap-y-2.5">
           {HERO_INTENTIONS.map((item) => {
             const isActive = item.id === selectedId;
@@ -87,7 +115,6 @@ const HeroIntentionStrip: React.FC = () => {
           })}
         </div>
 
-        {/* Quiet Scroll Cue */}
         <a
           href="#how-it-works"
           className="hidden lg:inline-flex items-center gap-3 font-body text-[12px] tracking-[0.04em] text-on-surface-variant hover:text-on-surface transition-colors shrink-0"
@@ -101,7 +128,7 @@ const HeroIntentionStrip: React.FC = () => {
       <div className="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 min-h-[28px]">
         <p
           key={active.id}
-          className="font-body text-[14px] leading-[1.6] text-on-surface-variant max-w-[540px] transition-opacity duration-300"
+          className="font-body text-[14px] leading-[1.6] text-on-surface-variant max-w-[540px]"
           style={{ animation: 'appleReveal 0.45s cubic-bezier(0.16, 1, 0.3, 1) both' }}
         >
           {active.line}
@@ -114,6 +141,46 @@ const HeroIntentionStrip: React.FC = () => {
           <span>Start moving</span>
           <MaterialIcon name="arrow_forward" className="text-[14px]" />
         </Link>
+      </div>
+
+      {/* Scroll-Triggered Self-Drawing Editorial Line-Art Gallery (Open Canvas, Zero Heavy Boxes) */}
+      <div className="mt-8 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-6">
+        {HERO_INTENTIONS.map((item, idx) => {
+          const isSelected = item.id === selectedId;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onMouseEnter={() => setSelectedId(item.id)}
+              onClick={() => setSelectedId(item.id)}
+              className={`group flex flex-col items-center bg-transparent border-0 p-0 cursor-pointer focus-visible:outline-none transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                inView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
+              } ${isSelected ? 'scale-[1.03]' : 'opacity-70 hover:opacity-100'}`}
+              style={{
+                transitionDelay: inView ? `${idx * 90}ms` : '0ms',
+              }}
+            >
+              <div className="w-full max-w-[168px] aspect-square transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-1">
+                <IntentionDrawing id={item.id} active={inView} />
+              </div>
+              <span
+                className={`mt-1 font-serif italic text-[17px] leading-none transition-colors duration-300 ${
+                  isSelected
+                    ? 'bg-gradient-to-r from-[#FF8C42] via-[#E34D32] to-[#C8375B] bg-clip-text text-transparent'
+                    : 'text-on-surface-variant group-hover:text-on-surface'
+                }`}
+              >
+                {item.label}
+              </span>
+              <span
+                aria-hidden="true"
+                className={`mt-1.5 h-px w-8 bg-gradient-to-r from-[#FF9A5A] to-[#C8375B] transition-all duration-500 ${
+                  isSelected ? 'opacity-100 scale-x-100' : 'opacity-0 scale-x-0'
+                }`}
+              />
+            </button>
+          );
+        })}
       </div>
     </div>
   );
