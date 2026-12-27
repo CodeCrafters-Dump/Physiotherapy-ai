@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { FluidBackdrop } from '../components/layout/FluidBackdrop';
 import { EditorialFooter } from '../components/layout/EditorialFooter';
@@ -17,6 +17,125 @@ const MARQUEE_ITEMS = [
   'Recovery',
   'Alignment',
 ];
+
+const HERO_METRICS = [
+  {
+    index: '01',
+    value: 100,
+    suffix: '%',
+    label: 'Private in browser',
+    note: 'Zero video recorded',
+    fill: '100%',
+  },
+  {
+    index: '02',
+    value: 33,
+    suffix: '',
+    label: 'Joint landmarks',
+    note: 'Mapped in real time',
+    fill: '88%',
+  },
+  {
+    index: '03',
+    value: 96,
+    suffix: '%',
+    label: 'Pose confidence',
+    note: 'Live form calibration',
+    fill: '96%',
+  },
+];
+
+const HeroMetricsStrip: React.FC = () => {
+  const [counts, setCounts] = useState([0, 0, 0]);
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) {
+      setCounts(HERO_METRICS.map((m) => m.value));
+      setReady(true);
+      return;
+    }
+
+    setReady(true);
+    let raf = 0;
+    const start = performance.now();
+    const duration = 1250;
+
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      setCounts(HERO_METRICS.map((m) => Math.round(m.value * eased)));
+      if (t < 1) {
+        raf = requestAnimationFrame(tick);
+      }
+    };
+
+    const delayId = window.setTimeout(() => {
+      raf = requestAnimationFrame(tick);
+    }, 180);
+
+    return () => {
+      window.clearTimeout(delayId);
+      cancelAnimationFrame(raf);
+    };
+  }, []);
+
+  return (
+    <div className="mt-10 pt-6 border-t border-ink/10 dark:border-white/10">
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-0 w-full lg:max-w-[780px] rounded-2xl border border-ink/10 dark:border-white/10 bg-white/35 dark:bg-white/[0.03] backdrop-blur-md divide-y sm:divide-y-0 sm:divide-x divide-ink/10 dark:divide-white/10 overflow-hidden">
+          {HERO_METRICS.map((metric, idx) => (
+            <div
+              key={metric.index}
+              className="group relative px-6 py-5 transition-colors duration-300 hover:bg-white/55 dark:hover:bg-white/[0.05]"
+            >
+              <div className="flex items-baseline justify-between gap-4 mb-3">
+                <span className="font-mono text-[10px] tracking-[0.2em] text-on-surface-variant/75">
+                  {metric.index}
+                </span>
+                <span className="font-body text-[11px] text-on-surface-variant/80">
+                  {metric.note}
+                </span>
+              </div>
+
+              <div className="flex items-baseline gap-0.5 tabular-nums">
+                <span className="font-serif italic text-[46px] md:text-[52px] leading-[0.9] tracking-[-0.03em] text-on-surface transition-transform duration-300 group-hover:translate-x-0.5">
+                  {counts[idx]}
+                </span>
+                {metric.suffix && (
+                  <span className="font-serif italic text-[24px] leading-none bg-gradient-to-r from-[#FF7B39] via-[#E34D32] to-[#C8375B] bg-clip-text text-transparent">
+                    {metric.suffix}
+                  </span>
+                )}
+              </div>
+
+              <div className="font-body text-[12px] font-medium tracking-[0.02em] text-on-surface-variant mt-2.5">
+                {metric.label}
+              </div>
+
+              {/* Minimal gradient hairline fill bar along the bottom edge */}
+              <div className="absolute left-0 right-0 bottom-0 h-[2px] bg-ink/[0.06] dark:bg-white/[0.06]">
+                <div
+                  className="h-full bg-gradient-to-r from-[#FF9A5A] via-[#E34D32] to-[#C8375B] transition-all duration-[1100ms] ease-[cubic-bezier(0.16,1,0.3,1)]"
+                  style={{ width: ready ? metric.fill : '0%' }}
+                />
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <a
+          href="#how-it-works"
+          className="hidden sm:inline-flex items-center gap-3 font-body text-[12px] tracking-[0.04em] text-on-surface-variant hover:text-on-surface transition-colors pb-1 shrink-0"
+        >
+          <span>Scroll to discover</span>
+          <span className="w-10 h-px bg-ink/30 dark:bg-white/30" />
+        </a>
+      </div>
+    </div>
+  );
+};
 
 export const LandingPage: React.FC = () => {
   const [activeExerciseId, setActiveExerciseId] = useState(EXERCISES[0].id);
@@ -59,43 +178,8 @@ export const LandingPage: React.FC = () => {
               </div>
             </div>
 
-            {/* Bottom Editorial Stats Row */}
-            <div className="mt-8 pt-6 border-t border-ink/10 flex flex-wrap items-end justify-between gap-8">
-              <div className="flex flex-wrap items-center gap-10 md:gap-14">
-                <div className="flex flex-col">
-                  <span className="font-serif italic text-[32px] md:text-[36px] leading-none text-on-surface">
-                    100%
-                  </span>
-                  <span className="font-body text-[12px] text-on-surface-variant mt-1">
-                    Private in browser
-                  </span>
-                </div>
-                <div className="flex flex-col">
-                  <span className="font-serif italic text-[32px] md:text-[36px] leading-none text-on-surface">
-                    33 pts
-                  </span>
-                  <span className="font-body text-[12px] text-on-surface-variant mt-1">
-                    Live joint tracking
-                  </span>
-                </div>
-                <div className="flex flex-col">
-                  <span className="font-serif italic text-[32px] md:text-[36px] leading-none text-on-surface inline-flex items-center gap-1">
-                    96% <span className="text-coral text-[22px] not-italic">✦</span>
-                  </span>
-                  <span className="font-body text-[12px] text-on-surface-variant mt-1">
-                    Pose confidence
-                  </span>
-                </div>
-              </div>
-
-              <a
-                href="#how-it-works"
-                className="hidden sm:inline-flex items-center gap-3 font-body text-[12px] text-on-surface-variant hover:text-on-surface transition-colors"
-              >
-                <span>Scroll to discover</span>
-                <span className="w-10 h-px bg-ink/30" />
-              </a>
-            </div>
+            {/* Bottom Editorial Metrics Strip — Zero Stars, Pure Typography & Motion */}
+            <HeroMetricsStrip />
           </div>
 
           {/* Smooth Seamless Editorial Marquee Ticker with Soft Edge Fades */}
