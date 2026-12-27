@@ -20,47 +20,39 @@ const MARQUEE_ITEMS = [
 
 const HERO_METRICS = [
   {
-    index: '01',
     value: 100,
-    suffix: '%',
-    label: 'Private in browser',
-    note: 'Zero video recorded',
-    fill: '100%',
+    unit: '%',
+    line1: 'Private',
+    line2: 'in browser',
   },
   {
-    index: '02',
     value: 33,
-    suffix: '',
-    label: 'Joint landmarks',
-    note: 'Mapped in real time',
-    fill: '88%',
+    unit: 'pts',
+    line1: 'Live joint',
+    line2: 'tracking',
   },
   {
-    index: '03',
     value: 96,
-    suffix: '%',
-    label: 'Pose confidence',
-    note: 'Live form calibration',
-    fill: '96%',
+    unit: '%',
+    line1: 'Pose',
+    line2: 'confidence',
   },
 ];
 
 const HeroMetricsStrip: React.FC = () => {
   const [counts, setCounts] = useState([0, 0, 0]);
-  const [ready, setReady] = useState(false);
+  const [activeIdx, setActiveIdx] = useState<number | null>(null);
 
   useEffect(() => {
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     if (reduced) {
       setCounts(HERO_METRICS.map((m) => m.value));
-      setReady(true);
       return;
     }
 
-    setReady(true);
     let raf = 0;
     const start = performance.now();
-    const duration = 1250;
+    const duration = 1200;
 
     const tick = (now: number) => {
       const t = Math.min(1, (now - start) / duration);
@@ -82,52 +74,56 @@ const HeroMetricsStrip: React.FC = () => {
   }, []);
 
   return (
-    <div className="mt-10 pt-6 border-t border-ink/10 dark:border-white/10">
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8">
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-0 w-full lg:max-w-[780px] rounded-2xl border border-ink/10 dark:border-white/10 bg-white/35 dark:bg-white/[0.03] backdrop-blur-md divide-y sm:divide-y-0 sm:divide-x divide-ink/10 dark:divide-white/10 overflow-hidden">
-          {HERO_METRICS.map((metric, idx) => (
-            <div
-              key={metric.index}
-              className="group relative px-6 py-5 transition-colors duration-300 hover:bg-white/55 dark:hover:bg-white/[0.05]"
-            >
-              <div className="flex items-baseline justify-between gap-4 mb-3">
-                <span className="font-mono text-[10px] tracking-[0.2em] text-on-surface-variant/75">
-                  {metric.index}
-                </span>
-                <span className="font-body text-[11px] text-on-surface-variant/80">
-                  {metric.note}
-                </span>
-              </div>
+    <div className="mt-12 md:mt-14 pt-6 border-t border-ink/10 dark:border-white/10">
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 lg:gap-12">
+        {/* Open-Canvas Floating Editorial Numerals — ZERO boxes, ZERO stars */}
+        <div className="flex flex-wrap items-end gap-x-12 md:gap-x-16 gap-y-8">
+          {HERO_METRICS.map((metric, idx) => {
+            const isDimmed = activeIdx !== null && activeIdx !== idx;
+            return (
+              <div
+                key={`${metric.line1}-${metric.line2}`}
+                onMouseEnter={() => setActiveIdx(idx)}
+                onMouseLeave={() => setActiveIdx(null)}
+                className={`group relative pb-3 transition-opacity duration-300 cursor-default ${
+                  isDimmed ? 'opacity-40' : 'opacity-100'
+                }`}
+              >
+                <div className="flex items-end gap-3">
+                  {/* Oversized liquid italic numeral + elevated unit */}
+                  <div className="flex items-start tabular-nums leading-none">
+                    <span className="font-serif italic font-normal text-[54px] sm:text-[64px] md:text-[72px] leading-[0.82] tracking-[-0.04em] text-on-surface transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-1">
+                      {counts[idx]}
+                    </span>
+                    <span className="font-serif italic text-[20px] md:text-[24px] leading-none mt-1 ml-0.5 bg-gradient-to-r from-[#FF7B39] via-[#E34D32] to-[#C8375B] bg-clip-text text-transparent">
+                      {metric.unit}
+                    </span>
+                  </div>
 
-              <div className="flex items-baseline gap-0.5 tabular-nums">
-                <span className="font-serif italic text-[46px] md:text-[52px] leading-[0.9] tracking-[-0.03em] text-on-surface transition-transform duration-300 group-hover:translate-x-0.5">
-                  {counts[idx]}
-                </span>
-                {metric.suffix && (
-                  <span className="font-serif italic text-[24px] leading-none bg-gradient-to-r from-[#FF7B39] via-[#E34D32] to-[#C8375B] bg-clip-text text-transparent">
-                    {metric.suffix}
-                  </span>
-                )}
-              </div>
+                  {/* Stacked editorial caption aligned right on the baseline */}
+                  <div className="flex flex-col leading-[1.2] pb-1 pl-2.5 border-l border-ink/15 dark:border-white/15">
+                    <span className="font-body text-[11px] font-medium tracking-[0.04em] uppercase text-on-surface/85">
+                      {metric.line1}
+                    </span>
+                    <span className="font-body text-[11px] tracking-[0.02em] text-on-surface-variant">
+                      {metric.line2}
+                    </span>
+                  </div>
+                </div>
 
-              <div className="font-body text-[12px] font-medium tracking-[0.02em] text-on-surface-variant mt-2.5">
-                {metric.label}
-              </div>
-
-              {/* Minimal gradient hairline fill bar along the bottom edge */}
-              <div className="absolute left-0 right-0 bottom-0 h-[2px] bg-ink/[0.06] dark:bg-white/[0.06]">
-                <div
-                  className="h-full bg-gradient-to-r from-[#FF9A5A] via-[#E34D32] to-[#C8375B] transition-all duration-[1100ms] ease-[cubic-bezier(0.16,1,0.3,1)]"
-                  style={{ width: ready ? metric.fill : '0%' }}
+                {/* Whisper-thin hairline underline that glides in on hover */}
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute left-0 right-0 bottom-0 h-[1.5px] bg-gradient-to-r from-[#FF9A5A] via-[#E34D32] to-[#C8375B] origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]"
                 />
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
 
         <a
           href="#how-it-works"
-          className="hidden sm:inline-flex items-center gap-3 font-body text-[12px] tracking-[0.04em] text-on-surface-variant hover:text-on-surface transition-colors pb-1 shrink-0"
+          className="hidden sm:inline-flex items-center gap-3 font-body text-[12px] tracking-[0.04em] text-on-surface-variant hover:text-on-surface transition-colors pb-3 shrink-0"
         >
           <span>Scroll to discover</span>
           <span className="w-10 h-px bg-ink/30 dark:bg-white/30" />
