@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { FluidBackdrop } from '../components/layout/FluidBackdrop';
 import { EditorialFooter } from '../components/layout/EditorialFooter';
@@ -18,252 +18,102 @@ const MARQUEE_ITEMS = [
   'Alignment',
 ];
 
-const HERO_METRICS = [
+const HERO_INTENTIONS = [
   {
-    value: 100,
-    unit: '%',
-    title: 'Private in browser',
-    detail: 'Zero video recorded or uploaded',
-    anchor: 14, // % position along the kinetic horizon
+    id: 'posture',
+    label: 'Posture',
+    line: 'Realign shoulders and hips naturally in minutes a day, right in your browser.',
   },
   {
-    value: 33,
-    unit: 'pts',
-    title: 'Live joint tracking',
-    detail: 'Full-body biomechanical posture map',
-    anchor: 50,
+    id: 'knees',
+    label: 'Knees',
+    line: 'Build steady, resilient joints through controlled depth and gentle guidance.',
   },
   {
-    value: 96,
-    unit: '%',
-    title: 'Pose confidence',
-    detail: 'Real-time alignment calibration',
-    anchor: 86,
+    id: 'spine',
+    label: 'Spine',
+    line: 'Release daily tension with unhurried movement and quiet alignment cues.',
+  },
+  {
+    id: 'balance',
+    label: 'Balance',
+    line: 'Restore symmetry and ease — zero equipment, zero video ever recorded.',
+  },
+  {
+    id: 'recovery',
+    label: 'Recovery',
+    line: 'Ease back into mindful strength at your own calm, sustainable pace.',
   },
 ];
 
-const TICK_COUNT = 61;
-
-const HeroMetricsStrip: React.FC = () => {
-  const [counts, setCounts] = useState([0, 0, 0]);
-  const [activeIdx, setActiveIdx] = useState<number | null>(null);
-  const [cursorPct, setCursorPct] = useState<number | null>(null);
-  const [driftPct, setDriftPct] = useState(50);
-
-  // Smooth count-up once on load
-  useEffect(() => {
-    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    if (reduced) {
-      setCounts(HERO_METRICS.map((m) => m.value));
-      return;
-    }
-
-    let raf = 0;
-    const start = performance.now();
-    const duration = 1150;
-
-    const tick = (now: number) => {
-      const t = Math.min(1, (now - start) / duration);
-      const eased = 1 - Math.pow(1 - t, 3);
-      setCounts(HERO_METRICS.map((m) => Math.round(m.value * eased)));
-      if (t < 1) raf = requestAnimationFrame(tick);
-    };
-
-    const delayId = window.setTimeout(() => {
-      raf = requestAnimationFrame(tick);
-    }, 180);
-
-    return () => {
-      window.clearTimeout(delayId);
-      cancelAnimationFrame(raf);
-    };
-  }, []);
-
-  // Living sunset breath drift along the vernier axis when idle
-  useEffect(() => {
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
-    let raf = 0;
-    const start = performance.now();
-
-    const breathe = (now: number) => {
-      const t = (now - start) / 4200;
-      const wave = 50 + Math.sin(t) * 34; // glides 16% -> 84% -> 16%
-      setDriftPct(wave);
-      raf = requestAnimationFrame(breathe);
-    };
-
-    raf = requestAnimationFrame(breathe);
-    return () => cancelAnimationFrame(raf);
-  }, []);
-
-  const focusPct = cursorPct ?? (activeIdx !== null ? HERO_METRICS[activeIdx].anchor : driftPct);
-
-  const handleMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const pct = ((e.clientX - rect.left) / rect.width) * 100;
-    const clamped = Math.max(0, Math.min(100, pct));
-    setCursorPct(clamped);
-
-    // Automatically magnetize closest metric
-    let nearest = 0;
-    let minDist = Infinity;
-    HERO_METRICS.forEach((m, i) => {
-      const d = Math.abs(m.anchor - clamped);
-      if (d < minDist) {
-        minDist = d;
-        nearest = i;
-      }
-    });
-    setActiveIdx(nearest);
-  };
+const HeroIntentionStrip: React.FC = () => {
+  const [selectedId, setSelectedId] = useState<string>(HERO_INTENTIONS[0].id);
+  const active =
+    HERO_INTENTIONS.find((item) => item.id === selectedId) ?? HERO_INTENTIONS[0];
 
   return (
-    <div
-      onMouseMove={handleMove}
-      onMouseLeave={() => {
-        setCursorPct(null);
-        setActiveIdx(null);
-      }}
-      className="mt-12 md:mt-14 pt-2 select-none"
-    >
-      {/* Kinetic Horizon — Zero Boxes, Zero Stars, Interactive Vernier Scale */}
-      <div className="relative">
-        {/* Top Row: Floating Pure Numerals & Whisper Labels */}
-        <div className="grid grid-cols-3 items-end gap-2 sm:gap-6 pb-5">
-          {HERO_METRICS.map((metric, idx) => {
-            const dist = Math.abs(focusPct - metric.anchor);
-            const intensity = Math.max(0, 1 - dist / 32); // 0..1 glow proximity
-            const isSelected = activeIdx === idx;
-            const alignClass =
-              idx === 0
-                ? 'items-start text-left'
-                : idx === 1
-                ? 'items-center text-center'
-                : 'items-end text-right';
-
+    <div className="mt-12 md:mt-16 pt-6 border-t border-ink/10 dark:border-white/10">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        {/* Pure Editorial Intention Words — ZERO boxes, ZERO stats, ZERO stars */}
+        <div className="flex flex-wrap items-baseline gap-x-7 sm:gap-x-9 gap-y-2.5">
+          {HERO_INTENTIONS.map((item) => {
+            const isActive = item.id === selectedId;
             return (
               <button
-                key={metric.title}
+                key={item.id}
                 type="button"
-                onClick={() => setActiveIdx(isSelected ? null : idx)}
-                className={`group flex flex-col ${alignClass} bg-transparent border-0 p-0 cursor-pointer focus-visible:outline-none transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]`}
-                style={{
-                  transform: `translate3d(0, ${-intensity * 6}px, 0)`,
-                }}
+                onMouseEnter={() => setSelectedId(item.id)}
+                onFocus={() => setSelectedId(item.id)}
+                onClick={() => setSelectedId(item.id)}
+                className="group relative bg-transparent border-0 p-0 pb-1.5 cursor-pointer focus-visible:outline-none text-left"
               >
-                <div className="flex items-start tabular-nums leading-none">
-                  <span
-                    className={`font-serif italic text-[38px] sm:text-[50px] md:text-[58px] leading-[0.86] tracking-[-0.03em] transition-all duration-300 ${
-                      intensity > 0.55
-                        ? 'bg-gradient-to-r from-[#FF8C42] via-[#E34D32] to-[#C8375B] bg-clip-text text-transparent'
-                        : 'text-on-surface/85 dark:text-white/80'
-                    }`}
-                  >
-                    {counts[idx]}
-                  </span>
-                  <span
-                    className="font-serif italic text-[16px] sm:text-[20px] leading-none mt-1 ml-0.5 transition-colors duration-300"
-                    style={{
-                      color:
-                        intensity > 0.35
-                          ? '#E34D32'
-                          : 'var(--tw-prose-body, rgba(120,120,120,0.8))',
-                    }}
-                  >
-                    {metric.unit}
-                  </span>
-                </div>
-
-                {/* Single clean line swapping to poetic detail when illuminated */}
-                <span className="mt-2 font-body text-[11px] sm:text-[12px] tracking-[0.02em] text-on-surface-variant transition-opacity duration-300">
-                  {intensity > 0.65 && (
-                    <span className="hidden sm:inline text-on-surface font-medium">
-                      {metric.detail}
-                    </span>
-                  )}
-                  <span className={intensity > 0.65 ? 'sm:hidden' : ''}>
-                    {metric.title}
-                  </span>
+                <span
+                  className={`font-serif italic text-[22px] sm:text-[26px] leading-none transition-all duration-300 ${
+                    isActive
+                      ? 'bg-gradient-to-r from-[#FF8C42] via-[#E34D32] to-[#C8375B] bg-clip-text text-transparent'
+                      : 'text-on-surface/40 hover:text-on-surface/80 dark:text-white/35 dark:hover:text-white/75'
+                  }`}
+                >
+                  {item.label}
                 </span>
+                <span
+                  aria-hidden="true"
+                  className={`absolute left-0 right-0 bottom-0 h-[1.5px] bg-gradient-to-r from-[#FF9A5A] via-[#E34D32] to-[#C8375B] origin-left transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                    isActive ? 'scale-x-100' : 'scale-x-0'
+                  }`}
+                />
               </button>
             );
           })}
         </div>
 
-        {/* Continuous Precision Vernier Tick Ruler with Living Sunset Light Beam */}
-        <div className="relative h-7 flex items-center">
-          {/* Base hairline */}
-          <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-px bg-ink/10 dark:bg-white/10" />
+        {/* Quiet Scroll Cue */}
+        <a
+          href="#how-it-works"
+          className="hidden lg:inline-flex items-center gap-3 font-body text-[12px] tracking-[0.04em] text-on-surface-variant hover:text-on-surface transition-colors shrink-0"
+        >
+          <span>Scroll to discover</span>
+          <span className="w-9 h-px bg-ink/30 dark:bg-white/30" />
+        </a>
+      </div>
 
-          {/* Traveling sunset light sheen along the axis */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute top-1/2 -translate-y-1/2 h-[2px] w-[38%] -translate-x-1/2 rounded-full blur-[0.5px]"
-            style={{
-              left: `${focusPct}%`,
-              background:
-                'linear-gradient(90deg, transparent 0%, rgba(255,154,90,0.85) 35%, #E34D32 50%, rgba(200,55,91,0.85) 65%, transparent 100%)',
-              transition: cursorPct !== null ? 'left 80ms linear' : 'none',
-            }}
-          />
+      {/* Whispered Response Line + Quiet Action */}
+      <div className="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 min-h-[28px]">
+        <p
+          key={active.id}
+          className="font-body text-[14px] leading-[1.6] text-on-surface-variant max-w-[540px] transition-opacity duration-300"
+          style={{ animation: 'appleReveal 0.45s cubic-bezier(0.16, 1, 0.3, 1) both' }}
+        >
+          {active.line}
+        </p>
 
-          {/* Warm vertical needle tracking cursor/breath */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -top-2 bottom-0 w-px -translate-x-1/2"
-            style={{
-              left: `${focusPct}%`,
-              background:
-                'linear-gradient(180deg, rgba(227,77,50,0) 0%, rgba(227,77,50,0.9) 55%, rgba(227,77,50,0) 100%)',
-              transition: cursorPct !== null ? 'left 80ms linear' : 'none',
-            }}
-          />
-
-          {/* Precision calibration ticks reacting to light proximity */}
-          <div className="relative z-10 w-full flex items-center justify-between">
-            {Array.from({ length: TICK_COUNT }, (_, i) => {
-              const pct = (i / (TICK_COUNT - 1)) * 100;
-              const isMajor = i % 10 === 0;
-              const isMid = i % 5 === 0 && !isMajor;
-              const dist = Math.abs(focusPct - pct);
-              const prox = Math.max(0, 1 - dist / 18); // smooth wave ripple!
-              const baseH = isMajor ? 14 : isMid ? 9 : 5;
-              const height = baseH + prox * 12;
-
-              return (
-                <span
-                  key={i}
-                  className={`w-px rounded-full ${
-                    prox > 0.25
-                      ? ''
-                      : isMajor
-                      ? 'bg-ink/25 dark:bg-white/30'
-                      : 'bg-ink/12 dark:bg-white/14'
-                  }`}
-                  style={{
-                    height: `${height}px`,
-                    backgroundColor:
-                      prox > 0.25 ? `rgba(227, 77, 50, ${0.35 + prox * 0.65})` : undefined,
-                  }}
-                />
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Quiet bottom scroll cue aligned right */}
-        <div className="mt-3 flex items-center justify-between text-[11px] font-body text-on-surface-variant/75">
-          <span className="tracking-[0.04em]">
-            {HERO_METRICS[activeIdx ?? 1].title}
-          </span>
-          <a
-            href="#how-it-works"
-            className="inline-flex items-center gap-2.5 hover:text-on-surface transition-colors"
-          >
-            <span>Scroll to discover</span>
-            <span className="w-8 h-px bg-ink/30 dark:bg-white/30" />
-          </a>
-        </div>
+        <Link
+          to="/exercises"
+          className="editorial-link font-body text-[12px] font-medium tracking-[0.04em] text-on-surface hover:text-primary shrink-0 self-start sm:self-auto"
+        >
+          <span>Start moving</span>
+          <MaterialIcon name="arrow_forward" className="text-[14px]" />
+        </Link>
       </div>
     </div>
   );
@@ -310,8 +160,8 @@ export const LandingPage: React.FC = () => {
               </div>
             </div>
 
-            {/* Bottom Editorial Metrics Strip — Zero Stars, Pure Typography & Motion */}
-            <HeroMetricsStrip />
+            {/* Bottom Editorial Intention Strip — Pure Calm Kaivalya Vibe */}
+            <HeroIntentionStrip />
           </div>
 
           {/* Smooth Seamless Editorial Marquee Ticker with Soft Edge Fades */}
