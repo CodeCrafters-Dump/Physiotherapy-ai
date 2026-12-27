@@ -5,21 +5,18 @@ interface Point {
   y: number;
 }
 
-interface PoseState {
+interface FlowPose {
   head: Point;
-  core: Point;
-  armR: Point;      // raised reaching hand
-  armRCtrl1: Point;
-  armRCtrl2: Point;
-  legR: Point;      // forward lunge foot
-  legRCtrl1: Point;
-  legRCtrl2: Point;
-  armL: Point;      // grounded/back arm
-  armLCtrl1: Point;
-  armLCtrl2: Point;
-  legL: Point;      // supporting foot
-  legLCtrl1: Point;
-  legLCtrl2: Point;
+  shoulder: Point;
+  hip: Point;
+  handUp: Point;
+  handUpCtrl: Point;
+  footFwd: Point;
+  kneeFwd: Point;
+  handBack: Point;
+  handBackCtrl: Point;
+  footBack: Point;
+  kneeBack: Point;
 }
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -28,372 +25,317 @@ const lerpPt = (a: Point, b: Point, t: number): Point => ({
   y: lerp(a.y, b.y, t),
 });
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
+const easeInOutSine = (t: number) => -(Math.cos(Math.PI * t) - 1) / 2;
 const easeInOutCubic = (t: number) =>
   t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-const easeOutQuint = (t: number) => 1 - Math.pow(1 - t, 5);
+const easeOutExpo = (t: number) => (t === 1 ? 1 : 1 - Math.pow(2, -10 * t));
 
-// 1) Neutral standing pose (athlete ready)
-const STAND_POSE: PoseState = {
-  head: { x: 40, y: 14 },
-  core: { x: 40, y: 40 },
-  armR: { x: 54, y: 41 },
-  armRCtrl1: { x: 48, y: 29 },
-  armRCtrl2: { x: 44, y: 34 },
-  legR: { x: 48, y: 66 },
-  legRCtrl1: { x: 43, y: 50 },
-  legRCtrl2: { x: 46, y: 59 },
-  armL: { x: 26, y: 41 },
-  armLCtrl1: { x: 32, y: 29 },
-  armLCtrl2: { x: 36, y: 34 },
-  legL: { x: 32, y: 66 },
-  legLCtrl1: { x: 37, y: 50 },
-  legLCtrl2: { x: 34, y: 59 },
+// 1) Calm upright starting breath (Tadasana / open stance)
+const POSE_OPEN: FlowPose = {
+  head: { x: 40, y: 15.5 },
+  shoulder: { x: 40, y: 27 },
+  hip: { x: 40, y: 44 },
+  handUp: { x: 52, y: 17 },
+  handUpCtrl: { x: 49, y: 25 },
+  footFwd: { x: 46, y: 66 },
+  kneeFwd: { x: 44, y: 55 },
+  handBack: { x: 28, y: 18 },
+  handBackCtrl: { x: 31, y: 25 },
+  footBack: { x: 34, y: 66 },
+  kneeBack: { x: 36, y: 55 },
 };
 
-// 2) Mid-exercise dynamic lunge + reach
-const LUNGE_POSE: PoseState = {
-  head: { x: 43, y: 18 },
-  core: { x: 39, y: 44 },
-  armR: { x: 63, y: 14 },
-  armRCtrl1: { x: 55, y: 19 },
-  armRCtrl2: { x: 44, y: 30 },
-  legR: { x: 62, y: 66 },
-  legRCtrl1: { x: 47, y: 51 },
-  legRCtrl2: { x: 54, y: 59 },
-  armL: { x: 18, y: 33 },
-  armLCtrl1: { x: 25, y: 38 },
-  armLCtrl2: { x: 32, y: 41 },
-  legL: { x: 21, y: 66 },
-  legLCtrl1: { x: 31, y: 51 },
-  legLCtrl2: { x: 24, y: 58 },
+// 2) Graceful Warrior / Side-Stretch Lunge (real organic human flow)
+const POSE_FLOW: FlowPose = {
+  head: { x: 43, y: 16.5 },
+  shoulder: { x: 42, y: 28.5 },
+  hip: { x: 38.5, y: 44.5 },
+  handUp: { x: 63, y: 14 },
+  handUpCtrl: { x: 53, y: 17 },
+  footFwd: { x: 59, y: 66 },
+  kneeFwd: { x: 52, y: 53 },
+  handBack: { x: 18, y: 31 },
+  handBackCtrl: { x: 28, y: 31 },
+  footBack: { x: 22, y: 66 },
+  kneeBack: { x: 29, y: 55 },
 };
 
-// 3) Exact Kaivalya V2·B "Ribbon × Human Flow" logo geometry
-const LOGO_POSE: PoseState = {
+// 3) Seamless settlement into EXACT Kaivalya V2·B "Ribbon × Human Flow" logo mark
+const POSE_LOGO: FlowPose = {
   head: { x: 38.5, y: 14.5 },
-  core: { x: 36, y: 42 },
-  armR: { x: 60, y: 22 },
-  armRCtrl1: { x: 49, y: 21 },
-  armRCtrl2: { x: 38, y: 30 },
-  legR: { x: 57, y: 65 },
-  legRCtrl1: { x: 38, y: 51 },
-  legRCtrl2: { x: 46, y: 59 },
-  armL: { x: 23, y: 26 },
-  armLCtrl1: { x: 26, y: 35 },
-  armLCtrl2: { x: 31, y: 39 },
-  legL: { x: 25, y: 65 },
-  legLCtrl1: { x: 29, y: 48 },
-  legLCtrl2: { x: 25, y: 56 },
+  shoulder: { x: 37.5, y: 28 },
+  hip: { x: 36, y: 42 },
+  handUp: { x: 60, y: 22 },
+  handUpCtrl: { x: 49, y: 21 },
+  footFwd: { x: 57, y: 65 },
+  kneeFwd: { x: 46, y: 56 },
+  handBack: { x: 23, y: 26 },
+  handBackCtrl: { x: 26, y: 35 },
+  footBack: { x: 25, y: 65 },
+  kneeBack: { x: 26.5, y: 53 },
 };
 
-const interpolatePose = (a: PoseState, b: PoseState, t: number): PoseState => ({
+const mixPose = (a: FlowPose, b: FlowPose, t: number): FlowPose => ({
   head: lerpPt(a.head, b.head, t),
-  core: lerpPt(a.core, b.core, t),
-  armR: lerpPt(a.armR, b.armR, t),
-  armRCtrl1: lerpPt(a.armRCtrl1, b.armRCtrl1, t),
-  armRCtrl2: lerpPt(a.armRCtrl2, b.armRCtrl2, t),
-  legR: lerpPt(a.legR, b.legR, t),
-  legRCtrl1: lerpPt(a.legRCtrl1, b.legRCtrl1, t),
-  legRCtrl2: lerpPt(a.legRCtrl2, b.legRCtrl2, t),
-  armL: lerpPt(a.armL, b.armL, t),
-  armLCtrl1: lerpPt(a.armLCtrl1, b.armLCtrl1, t),
-  armLCtrl2: lerpPt(a.armLCtrl2, b.armLCtrl2, t),
-  legL: lerpPt(a.legL, b.legL, t),
-  legLCtrl1: lerpPt(a.legLCtrl1, b.legLCtrl1, t),
-  legLCtrl2: lerpPt(a.legLCtrl2, b.legLCtrl2, t),
+  shoulder: lerpPt(a.shoulder, b.shoulder, t),
+  hip: lerpPt(a.hip, b.hip, t),
+  handUp: lerpPt(a.handUp, b.handUp, t),
+  handUpCtrl: lerpPt(a.handUpCtrl, b.handUpCtrl, t),
+  footFwd: lerpPt(a.footFwd, b.footFwd, t),
+  kneeFwd: lerpPt(a.kneeFwd, b.kneeFwd, t),
+  handBack: lerpPt(a.handBack, b.handBack, t),
+  handBackCtrl: lerpPt(a.handBackCtrl, b.handBackCtrl, t),
+  footBack: lerpPt(a.footBack, b.footBack, t),
+  kneeBack: lerpPt(a.kneeBack, b.kneeBack, t),
 });
 
-const TOTAL_DURATION_MS = 2850;
+const TOTAL_MS = 2900;
 
 export const IntroPreloader: React.FC = () => {
   const [visible, setVisible] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
-    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    return !reduced;
+    return !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   });
-  const [progress, setProgress] = useState(0); // 0 → 1
+  const [progress, setProgress] = useState(0);
 
   useEffect(() => {
     if (!visible) return;
-    let rafId = 0;
+    let raf = 0;
     const start = performance.now();
 
-    const tick = (now: number) => {
-      const elapsed = now - start;
-      const p = clamp01(elapsed / TOTAL_DURATION_MS);
+    const loop = (now: number) => {
+      const p = clamp01((now - start) / TOTAL_MS);
       setProgress(p);
       if (p < 1) {
-        rafId = requestAnimationFrame(tick);
+        raf = requestAnimationFrame(loop);
       } else {
         setVisible(false);
       }
     };
 
-    rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
+    raf = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(raf);
   }, [visible]);
 
   if (!visible) return null;
 
-  // Timeline stages (normalized 0..1 of 2.85s)
-  // 0.00 - 0.14: Stand ready
-  // 0.14 - 0.38: Dynamic lunge + reach exercise
-  // 0.38 - 0.62: Smooth morph into EXACT Kaivalya logo pose
-  // 0.44 - 0.72: Stroke thickens from AI skeleton (2.6px) → silk ribbons (11.5px) + tile appears
-  // 0.74 - 1.00: Radial sunset iris wipe reveals the real screen
-  let pose: PoseState;
+  // Timeline:
+  // 0.00 - 0.14: Soft entrance & open stance breath
+  // 0.14 - 0.42: Graceful lunge / reach stretch flow
+  // 0.42 - 0.66: Effortlessly settles into the exact V2·B logo geometry
+  // 0.50 - 0.72: Sculpted ribbons bloom & logo squircle softly materializes
+  // 0.76 - 1.00: Warm editorial fade/lift reveals the real landing page
+  let pose: FlowPose;
   if (progress < 0.14) {
-    pose = STAND_POSE;
-  } else if (progress < 0.38) {
-    pose = interpolatePose(STAND_POSE, LUNGE_POSE, easeInOutCubic((progress - 0.14) / 0.24));
-  } else if (progress < 0.62) {
-    pose = interpolatePose(LUNGE_POSE, LOGO_POSE, easeOutQuint((progress - 0.38) / 0.24));
+    pose = POSE_OPEN;
+  } else if (progress < 0.42) {
+    pose = mixPose(POSE_OPEN, POSE_FLOW, easeInOutSine((progress - 0.14) / 0.28));
+  } else if (progress < 0.66) {
+    pose = mixPose(POSE_FLOW, POSE_LOGO, easeInOutCubic((progress - 0.42) / 0.24));
   } else {
-    pose = LOGO_POSE;
+    pose = POSE_LOGO;
   }
 
-  const morphT = easeOutQuint(clamp01((progress - 0.44) / 0.24));
-  const strokeWidth = lerp(2.8, 11.5, morphT);
-  const headRadius = lerp(3.9, 5.2, morphT);
-  const tileOpacity = easeOutQuint(clamp01((progress - 0.5) / 0.18));
-  const skeletonOpacity = 1 - morphT;
-  const wordmarkOpacity = easeOutQuint(clamp01((progress - 0.56) / 0.16));
-  const wordmarkShift = lerp(10, 0, wordmarkOpacity);
+  const settleT = easeOutExpo(clamp01((progress - 0.48) / 0.24));
+  const enterT = easeOutExpo(clamp01(progress / 0.22));
+  const exitT = easeInOutCubic(clamp01((progress - 0.78) / 0.22));
 
-  // Lock-on ring expands once right as the pose matches
-  const pulseT = clamp01((progress - 0.52) / 0.22);
-  const pulseRadius = lerp(3.5, 22, easeOutQuint(pulseT));
-  const pulseOpacity = pulseT > 0 && pulseT < 1 ? (1 - pulseT) * 0.75 : 0;
+  // Ribbon widths stay lush & calligraphic the whole time (zero stiff stick figure!)
+  const bodyStroke = lerp(7.2, 11.5, settleT);
+  const headR = lerp(4.6, 5.2, settleT);
+  const tileOpacity = settleT;
+  const wordOpacity = easeOutExpo(clamp01((progress - 0.56) / 0.18));
+  const wordY = lerp(8, 0, wordOpacity);
 
-  // Exit reveal: container fades + scales slightly as a luminous ring opens
-  const exitT = easeInOutCubic(clamp01((progress - 0.76) / 0.24));
-  const overlayOpacity = 1 - exitT;
-  const stageScale = lerp(1, 1.12, exitT);
+  // Soft watercolor bloom when pose locks
+  const bloomT = clamp01((progress - 0.52) / 0.28);
+  const bloomScale = lerp(0.7, 1.35, easeOutExpo(bloomT));
+  const bloomOpacity = (1 - bloomT) * 0.42;
 
-  const backPath = `M ${pose.armR.x} ${pose.armR.y} C ${pose.armRCtrl1.x} ${pose.armRCtrl1.y}, ${pose.armRCtrl2.x} ${pose.armRCtrl2.y}, ${pose.core.x} ${pose.core.y} C ${pose.legRCtrl1.x} ${pose.legRCtrl1.y}, ${pose.legRCtrl2.x} ${pose.legRCtrl2.y}, ${pose.legR.x} ${pose.legR.y}`;
-  const frontPath = `M ${pose.armL.x} ${pose.armL.y} C ${pose.armLCtrl1.x} ${pose.armLCtrl1.y}, ${pose.armLCtrl2.x} ${pose.armLCtrl2.y}, ${pose.core.x} ${pose.core.y} C ${pose.legLCtrl1.x} ${pose.legLCtrl1.y}, ${pose.legLCtrl2.x} ${pose.legLCtrl2.y}, ${pose.legL.x} ${pose.legL.y}`;
+  // Real organic human limb curves that smoothly interpolate into the logo's ribbons
+  const backRibbon = `M ${pose.handUp.x} ${pose.handUp.y} Q ${pose.handUpCtrl.x} ${pose.handUpCtrl.y} ${pose.hip.x} ${pose.hip.y} Q ${pose.kneeFwd.x} ${pose.kneeFwd.y} ${pose.footFwd.x} ${pose.footFwd.y}`;
+  const frontRibbon = `M ${pose.handBack.x} ${pose.handBack.y} Q ${pose.handBackCtrl.x} ${pose.handBackCtrl.y} ${pose.hip.x} ${pose.hip.y} Q ${pose.kneeBack.x} ${pose.kneeBack.y} ${pose.footBack.x} ${pose.footBack.y}`;
 
-  const statusText =
-    progress < 0.38
-      ? 'TRACKING · 33 LANDMARKS'
-      : progress < 0.58
-      ? 'ALIGNING POSTURE'
-      : 'POSE LOCKED · KAIVALYA';
+  // Subtle torso curve only during the human movement phase (melts into logo ribbons on lock)
+  const torsoOpacity = (1 - settleT) * 0.9;
 
   return (
     <div
       aria-hidden="true"
-      className="fixed inset-0 z-[9999] flex flex-col items-center justify-center overflow-hidden"
+      className="fixed inset-0 z-[9999] flex flex-col items-center justify-center overflow-hidden bg-[#F8F5F0] dark:bg-[#141112]"
       style={{
-        opacity: overlayOpacity,
+        opacity: 1 - exitT,
+        transform: `translate3d(0, ${lerp(0, -18, exitT)}px, 0)`,
         pointerEvents: exitT > 0.65 ? 'none' : 'auto',
-        background:
-          'radial-gradient(circle at 50% 42%, #2B1A1C 0%, #161418 52%, #0D0C0F 100%)',
       }}
     >
-      {/* Ambient sunset aura blooming behind the figure */}
+      {/* Ultra-soft breathing watercolor sunset aura */}
       <div
-        className="absolute w-[340px] h-[340px] sm:w-[460px] sm:h-[460px] rounded-full blur-3xl pointer-events-none"
+        className="absolute w-[380px] h-[380px] sm:w-[540px] sm:h-[540px] rounded-full blur-[90px] pointer-events-none"
         style={{
           background:
-            'radial-gradient(circle, rgba(255,154,90,0.28) 0%, rgba(227,77,50,0.22) 45%, rgba(200,55,91,0.08) 72%, transparent 100%)',
-          transform: `scale(${lerp(0.85, 1.35, exitT)})`,
+            'radial-gradient(circle, rgba(255,176,120,0.42) 0%, rgba(227,77,50,0.22) 45%, rgba(200,55,91,0.10) 70%, transparent 100%)',
+          transform: `scale(${lerp(0.82, 1.24, progress)})`,
+          opacity: enterT,
         }}
       />
 
-      {/* Centered Animated Stage */}
+      {/* Stage */}
       <div
-        className="relative flex flex-col items-center gap-5"
-        style={{ transform: `scale(${stageScale})` }}
+        className="relative flex flex-col items-center gap-6"
+        style={{
+          opacity: enterT,
+          transform: `scale(${lerp(0.95, 1, enterT) * lerp(1, 1.05, exitT)})`,
+        }}
       >
-        {/* Viewfinder corner brackets that fade away as the logo tile forms */}
-        <div className="relative w-[172px] h-[172px] sm:w-[208px] sm:h-[208px] flex items-center justify-center">
-          <svg
-            viewBox="0 0 80 80"
-            fill="none"
-            className="absolute inset-0 w-full h-full pointer-events-none"
-            style={{ opacity: skeletonOpacity * 0.68 }}
-          >
-            <g stroke="#FF9A5A" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M9 17 L9 11 Q9 9 11 9 L17 9" />
-              <path d="M63 9 L69 9 Q71 9 71 11 L71 17" />
-              <path d="M71 63 L71 69 Q71 71 69 71 L63 71" />
-              <path d="M17 71 L11 71 Q9 71 9 69 L9 63" />
-            </g>
-            {/* Subtle tracking ground line */}
-            <line
-              x1="15"
-              y1="67"
-              x2="65"
-              y2="67"
-              stroke="rgba(255,255,255,0.16)"
-              strokeWidth="0.7"
-              strokeDasharray="2 2.5"
-            />
-          </svg>
+        <div className="relative w-[176px] h-[176px] sm:w-[216px] sm:h-[216px] flex items-center justify-center">
+          {/* Warm breathing halo on pose settle */}
+          <div
+            className="absolute inset-4 rounded-full pointer-events-none"
+            style={{
+              background:
+                'radial-gradient(circle, rgba(255,138,80,0.38) 0%, rgba(227,77,50,0.16) 52%, transparent 75%)',
+              transform: `scale(${bloomScale})`,
+              opacity: bloomOpacity,
+            }}
+          />
 
-          {/* The Live Morphing Figure → Kaivalya Logo */}
-          <svg viewBox="0 0 80 80" fill="none" className="w-full h-full drop-shadow-[0_18px_42px_rgba(227,77,50,0.34)]">
+          <svg viewBox="0 0 80 80" fill="none" className="w-full h-full">
             <defs>
-              <linearGradient id="introBg" x1="0" y1="0" x2="80" y2="80" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stopColor="#24181A" />
-                <stop offset="100%" stopColor="#111115" />
+              <linearGradient id="edTileLight" x1="0" y1="0" x2="80" y2="80" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#FFFDFB" />
+                <stop offset="100%" stopColor="#F6E7E0" />
               </linearGradient>
-              <linearGradient id="introFront" x1="18" y1="14" x2="48" y2="68" gradientUnits="userSpaceOnUse">
+              <linearGradient id="edTileDark" x1="0" y1="0" x2="80" y2="80" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#26191B" />
+                <stop offset="100%" stopColor="#121114" />
+              </linearGradient>
+              <linearGradient id="edFront" x1="18" y1="14" x2="48" y2="68" gradientUnits="userSpaceOnUse">
                 <stop offset="0%" stopColor="#FFC078" />
                 <stop offset="50%" stopColor="#FF7847" />
                 <stop offset="100%" stopColor="#E34D32" />
               </linearGradient>
-              <linearGradient id="introBack" x1="64" y1="16" x2="32" y2="66" gradientUnits="userSpaceOnUse">
+              <linearGradient id="edBack" x1="64" y1="16" x2="32" y2="66" gradientUnits="userSpaceOnUse">
                 <stop offset="0%" stopColor="#E34D32" />
                 <stop offset="55%" stopColor="#C8375B" />
                 <stop offset="100%" stopColor="#761F42" />
               </linearGradient>
-              <radialGradient id="introGlow" cx="45%" cy="35%" r="50%">
-                <stop offset="0%" stopColor="#FF9A5A" stopOpacity="0.3" />
+              <radialGradient id="edGlow" cx="45%" cy="35%" r="50%">
+                <stop offset="0%" stopColor="#FF9A5A" stopOpacity="0.28" />
                 <stop offset="100%" stopColor="#FF9A5A" stopOpacity="0" />
               </radialGradient>
             </defs>
 
-            {/* Logo Squircle Tile fading in around the locked pose */}
+            {/* Logo Squircle Tile softly materializing around the pose */}
             <g style={{ opacity: tileOpacity }}>
-              <rect width="80" height="80" rx="22" fill="url(#introBg)" />
+              <rect width="80" height="80" rx="22" fill="url(#edTileLight)" className="dark:hidden" />
+              <rect width="80" height="80" rx="22" fill="url(#edTileDark)" className="hidden dark:block" />
               <rect
                 x="0.9"
                 y="0.9"
                 width="78.2"
                 height="78.2"
                 rx="21.1"
-                stroke="rgba(255,154,90,0.28)"
                 strokeWidth="1.2"
+                className="stroke-[rgba(227,77,50,0.2)] dark:stroke-[rgba(255,154,90,0.24)]"
               />
-              <circle cx="40" cy="36" r="32" fill="url(#introGlow)" />
+              <circle cx="40" cy="36" r="32" fill="url(#edGlow)" />
             </g>
 
-            {/* Lock-on ripple ring */}
-            {pulseOpacity > 0 && (
-              <circle
-                cx={pose.core.x}
-                cy={pose.core.y}
-                r={pulseRadius}
-                stroke="#FF9A5A"
-                strokeWidth="1.4"
-                opacity={pulseOpacity}
-              />
-            )}
-
-            {/* Back ribbon (becomes reaching arm + forward lunge leg) */}
+            {/* Delicate shadow horizon line beneath feet during exercise */}
             <path
-              d={backPath}
-              stroke="url(#introBack)"
-              strokeWidth={strokeWidth}
+              d="M20 71 Q40 67.5 60 71"
+              strokeWidth="1.6"
               strokeLinecap="round"
+              className="stroke-[rgba(227,77,50,0.34)] dark:stroke-[rgba(255,154,90,0.38)]"
+              style={{ opacity: lerp(0.55, 1, settleT) }}
+            />
+
+            {/* Back Sculpted Ribbon — reaching arm → core → forward lunge leg */}
+            <path
+              d={backRibbon}
+              stroke="url(#edBack)"
+              strokeWidth={bodyStroke}
+              strokeLinecap="round"
+              strokeLinejoin="round"
             />
             <path
               d="M58 23.2 C48 23, 40 31, 38 40"
-              stroke="rgba(255,255,255,0.34)"
+              stroke="rgba(255,255,255,0.36)"
               strokeWidth="1.6"
               strokeLinecap="round"
-              style={{ opacity: morphT }}
+              style={{ opacity: settleT }}
             />
 
-            {/* Front ribbon (becomes grounded spine + supporting leg) */}
+            {/* Organic Torso Contour bridging shoulder → hip during live movement */}
             <path
-              d={frontPath}
-              stroke="url(#introFront)"
-              strokeWidth={strokeWidth}
+              d={`M ${pose.shoulder.x} ${pose.shoulder.y} Q ${(pose.shoulder.x + pose.hip.x) / 2 + 1.5} ${(pose.shoulder.y + pose.hip.y) / 2} ${pose.hip.x} ${pose.hip.y}`}
+              stroke="url(#edFront)"
+              strokeWidth={lerp(8.8, 0, settleT)}
               strokeLinecap="round"
+              style={{ opacity: torsoOpacity }}
+            />
+
+            {/* Front Sculpted Ribbon — supporting arm → core → back leg */}
+            <path
+              d={frontRibbon}
+              stroke="url(#edFront)"
+              strokeWidth={bodyStroke}
+              strokeLinecap="round"
+              strokeLinejoin="round"
             />
             <path
               d="M24.2 28 C27 34, 31 38, 34 40"
-              stroke="rgba(255,255,255,0.5)"
+              stroke="rgba(255,255,255,0.52)"
               strokeWidth="1.6"
               strokeLinecap="round"
-              style={{ opacity: morphT }}
+              style={{ opacity: settleT }}
             />
 
-            {/* Skeleton alignment spine line (fades out once ribbons fill in) */}
-            <line
-              x1={pose.head.x}
-              y1={pose.head.y}
-              x2={pose.core.x}
-              y2={pose.core.y}
-              stroke="#FFFDFB"
-              strokeWidth="1.4"
-              strokeLinecap="round"
-              strokeDasharray="2 2"
-              style={{ opacity: skeletonOpacity * 0.72 }}
-            />
-
-            {/* Head node → Floating Bindu */}
-            <circle cx={pose.head.x} cy={pose.head.y} r={headRadius} fill="url(#introFront)" />
+            {/* Sculpted Head → Logo Bindu */}
+            <circle cx={pose.head.x} cy={pose.head.y} r={headR} fill="url(#edFront)" />
             <circle
               cx={pose.head.x - 1.3}
               cy={pose.head.y - 1.3}
               r="1.5"
               fill="rgba(255,255,255,0.68)"
-              style={{ opacity: morphT }}
+              style={{ opacity: settleT }}
             />
 
-            {/* Active AI joint landmark dots (fade smoothly as logo solidifies) */}
-            <g style={{ opacity: skeletonOpacity }}>
-              <circle cx={pose.armR.x} cy={pose.armR.y} r="2.2" fill="#FFFDFB" />
-              <circle cx={pose.armL.x} cy={pose.armL.y} r="2.2" fill="#FFFDFB" />
-              <circle cx={pose.legR.x} cy={pose.legR.y} r="2.2" fill="#FF9A5A" />
-              <circle cx={pose.legL.x} cy={pose.legL.y} r="2.2" fill="#FF9A5A" />
-            </g>
-
-            {/* Core Equilibrium Pivot Node */}
-            <circle cx={pose.core.x} cy={pose.core.y} r="5.8" fill="rgba(255,255,255,0.22)" />
+            {/* Quiet Core Equilibrium Pearl (no glowing sci-fi rings!) */}
             <circle
-              cx={pose.core.x}
-              cy={pose.core.y}
-              r="3.2"
-              fill="#17171B"
-              stroke="#FFFDFB"
+              cx={pose.hip.x}
+              cy={pose.hip.y}
+              r={lerp(2.2, 3.2, settleT)}
               strokeWidth="1.8"
-            />
-
-            {/* Balance baseline arc beneath stance */}
-            <path
-              d="M20 71 Q40 67.5 60 71"
-              stroke="rgba(255,154,90,0.46)"
-              strokeWidth="1.6"
-              strokeLinecap="round"
-              style={{ opacity: morphT }}
+              className="fill-[#FFFDFB] stroke-[#E34D32] dark:fill-[#17171B] dark:stroke-[#FFFDFB]"
+              style={{ opacity: settleT }}
             />
           </svg>
         </div>
 
-        {/* Exact Samarkan wordmark + subtle live telemetry status */}
-        <div className="flex flex-col items-center gap-2 min-h-[58px]">
+        {/* Pure Bilingual Editorial Wordmark (no tech/monospace text!) */}
+        <div
+          className="flex flex-col items-center gap-1.5"
+          style={{
+            opacity: wordOpacity,
+            transform: `translate3d(0, ${wordY}px, 0)`,
+          }}
+        >
           <span
-            className="text-[28px] sm:text-[34px] leading-none tracking-[0.02em] bg-gradient-to-r from-[#F7EFEA] via-[#FF8E52] to-[#E35D82] bg-clip-text text-transparent"
-            style={{
-              fontFamily: "'Samarkan', 'Noto Serif Devanagari', serif",
-              opacity: wordmarkOpacity,
-              transform: `translateY(${wordmarkShift}px)`,
-            }}
+            className="text-[30px] sm:text-[36px] leading-none tracking-[0.02em] bg-gradient-to-r from-[#2D211D] via-[#E34D32] to-[#C8375B] dark:from-[#F7EFEA] dark:via-[#FF8E52] dark:to-[#E35D82] bg-clip-text text-transparent"
+            style={{ fontFamily: "'Samarkan', 'Noto Serif Devanagari', serif" }}
           >
             kaivalya
           </span>
           <span
-            className="font-mono text-[10px] sm:text-[11px] tracking-[0.22em] text-[#FFB168]/80 uppercase"
-            style={{ opacity: progress < 0.78 ? 0.85 : 0 }}
+            className="text-[13px] tracking-[0.12em] text-[#5E5F5B]/75 dark:text-[#ABABA7]/80"
+            style={{ fontFamily: "'Noto Serif Devanagari', serif" }}
           >
-            {statusText}
+            कैवल्य
           </span>
         </div>
       </div>
-
-      {/* Subtle Skip Button */}
-      <button
-        type="button"
-        onClick={() => setVisible(false)}
-        className="absolute bottom-6 right-6 px-3.5 py-1.5 rounded-full text-[11px] font-medium tracking-wide text-white/55 hover:text-white border border-white/15 hover:border-white/30 bg-white/5 backdrop-blur-md transition-colors cursor-pointer"
-      >
-        Skip
-      </button>
     </div>
   );
 };
