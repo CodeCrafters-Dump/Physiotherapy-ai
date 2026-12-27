@@ -2,6 +2,7 @@ import React from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AppProvider } from './context/AppContext';
 import { ThemeProvider } from './context/ThemeContext';
+import { IntroPreloader } from './components/ui/IntroPreloader';
 import { PageTransition } from './components/ui/PageTransition';
 import { CameraSetupPage } from './pages/CameraSetupPage';
 import { ExerciseInstructionPage } from './pages/ExerciseInstructionPage';
@@ -19,6 +20,7 @@ export const App: React.FC = () => {
   return (
     <ThemeProvider>
       <AppProvider>
+        <IntroPreloader />
         <BrowserRouter>
           <PageTransition>
             <Routes>
